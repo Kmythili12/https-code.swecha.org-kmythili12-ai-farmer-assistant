@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { User, Save, CheckCircle2, Mic, Volume2, Sparkles, MapPin, Droplets, Mountain } from 'lucide-react';
+import { User, Save, CheckCircle2, Volume2, Sparkles, Droplets, Mountain, Search, CheckSquare, Square } from 'lucide-react';
 import { apiService } from '../services/api';
 import { FarmerProfile } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -15,12 +15,13 @@ export const ProfilePage: React.FC = () => {
     land_size_acres: 3,
     soil_type: 'Red Soil (ఎర్ర నేలలు)',
     irrigation_type: 'Borewell (బోరు బావి)',
-    major_crops: 'Paddy, Cotton (వరి, పత్తి)'
+    major_crops: 'Paddy, Cotton, Maize (వరి, పత్తి, మొక్కజొన్న)'
   });
 
   const [loading, setLoading] = useState(true);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [cropSearch, setCropSearch] = useState('');
 
   useEffect(() => {
     apiService.getProfile()
@@ -46,7 +47,73 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
-  // One-Tap Presets for Uneducated / Quick Selection
+  // Comprehensive List of All Pan-India Crops
+  const allCropsList = [
+    { nameEn: "Paddy / Rice", nameTe: "వరి", icon: "🌾" },
+    { nameEn: "Cotton", nameTe: "పత్తి", icon: "☁️" },
+    { nameEn: "Maize (Corn)", nameTe: "మొక్కజొన్న", icon: "🌽" },
+    { nameEn: "Groundnut", nameTe: "వేరుశనగ", icon: "🥜" },
+    { nameEn: "Chilli", nameTe: "ఎండు మిరప", icon: "🌶️" },
+    { nameEn: "Tomato", nameTe: "టమాటా", icon: "🍅" },
+    { nameEn: "Wheat", nameTe: "గోధుమలు", icon: "🌾" },
+    { nameEn: "Mustard", nameTe: "ఆవాలు", icon: "🌼" },
+    { nameEn: "Turmeric", nameTe: "పసుపు", icon: "🟡" },
+    { nameEn: "Red Gram (Pigeonpea)", nameTe: "కందులు", icon: "🫘" },
+    { nameEn: "Black Gram (Urad)", nameTe: "మినుములు", icon: "🟣" },
+    { nameEn: "Green Gram (Moong)", nameTe: "పెసలు", icon: "🟢" },
+    { nameEn: "Onion", nameTe: "ఉల్లిపాయలు", icon: "🧅" },
+    { nameEn: "Potato", nameTe: "బంగాళదుంప", icon: "🥔" },
+    { nameEn: "Soybean", nameTe: "సోయాచిక్కుడు", icon: "🫛" },
+    { nameEn: "Sugarcane", nameTe: "చెరకు", icon: "🎋" },
+    { nameEn: "Jowar (Sorghum)", nameTe: "జొన్నలు", icon: "🌾" },
+    { nameEn: "Bajra (Pearl Millet)", nameTe: "సజ్జలు", icon: "🌾" },
+    { nameEn: "Ragi (Finger Millet)", nameTe: "రాగులు", icon: "🌾" },
+    { nameEn: "Mango", nameTe: "మామిడి", icon: "🥭" },
+    { nameEn: "Banana", nameTe: "అరటి", icon: "🍌" },
+    { nameEn: "Apple", nameTe: "యాపిల్", icon: "🍎" },
+    { nameEn: "Coconut", nameTe: "కొబ్బరికాయలు", icon: "🥥" },
+    { nameEn: "Garlic", nameTe: "వెల్లుల్లి", icon: "🧄" },
+    { nameEn: "Ginger", nameTe: "అల్లం", icon: "🫚" },
+    { nameEn: "Cumin (Jeera)", nameTe: "జీలకర్ర", icon: "🌱" },
+    { nameEn: "Brinjal", nameTe: "వంకాయ", icon: "🍆" },
+    { nameEn: "Okra (Lady Finger)", nameTe: "బెండకాయ", icon: "🥬" },
+    { nameEn: "Jute", nameTe: "జనపనార", icon: "🧶" },
+    { nameEn: "Sunflower", nameTe: "పొద్దుతిరుగుడు", icon: "🌻" }
+  ];
+
+  // Selected crops management
+  const selectedCropsArray = (profile.major_crops || '').split(',').map(s => s.trim()).filter(Boolean);
+
+  const isCropSelected = (cropTe: string, cropEn: string) => {
+    return selectedCropsArray.some(c => c.includes(cropTe) || c.includes(cropEn));
+  };
+
+  const toggleCropSelection = (cropTe: string, cropEn: string) => {
+    const displayName = `${cropTe} (${cropEn})`;
+    let updatedArray = [...selectedCropsArray];
+
+    const existingIndex = updatedArray.findIndex(c => c.includes(cropTe) || c.includes(cropEn));
+    if (existingIndex >= 0) {
+      updatedArray.splice(existingIndex, 1);
+    } else {
+      updatedArray.push(displayName);
+    }
+
+    setProfile({ ...profile, major_crops: updatedArray.join(', ') });
+  };
+
+  const toggleSelectAllCrops = () => {
+    if (selectedCropsArray.length === allCropsList.length) {
+      // Unselect all
+      setProfile({ ...profile, major_crops: '' });
+    } else {
+      // Select all crops
+      const allNames = allCropsList.map(c => `${c.nameTe} (${c.nameEn})`).join(', ');
+      setProfile({ ...profile, major_crops: allNames });
+    }
+  };
+
+  // Presets
   const applyPreset = (presetName: string) => {
     let preset: FarmerProfile = { ...profile };
 
@@ -60,7 +127,7 @@ export const ProfilePage: React.FC = () => {
         land_size_acres: 3,
         soil_type: 'Red Soil (ఎర్ర నేలలు)',
         irrigation_type: 'Borewell (బోరు బావి)',
-        major_crops: 'Paddy / Rice (వరి)'
+        major_crops: 'వరి (Paddy), మొక్కజొన్న (Maize), పత్తి (Cotton)'
       };
     } else if (presetName === 'adilabad_cotton') {
       preset = {
@@ -72,7 +139,7 @@ export const ProfilePage: React.FC = () => {
         land_size_acres: 5,
         soil_type: 'Black Cotton Soil (నల్లరేగడి నేలలు)',
         irrigation_type: 'Rainfed (వర్షాధార సాగు)',
-        major_crops: 'Cotton (పత్తి)'
+        major_crops: 'పత్తి (Cotton), సోయాచిక్కుడు (Soybean), కందులు (Red Gram)'
       };
     } else if (presetName === 'guntur_chilli') {
       preset = {
@@ -84,7 +151,7 @@ export const ProfilePage: React.FC = () => {
         land_size_acres: 2,
         soil_type: 'Clay Loam (మట్టి నేలలు)',
         irrigation_type: 'Canal Irrigation (కాలువ నీరు)',
-        major_crops: 'Chilli, Tomato (మిరప, టమాటా)'
+        major_crops: 'ఎండు మిరప (Chilli), టమాటా (Tomato), పసుపు (Turmeric)'
       };
     }
 
@@ -98,8 +165,8 @@ export const ProfilePage: React.FC = () => {
     window.speechSynthesis.cancel();
 
     const voiceText = language === 'te'
-      ? "రైతు సోదరా! క్రింది బొమ్మల కార్డ్స్‌పై ఒక్కసారి క్లిక్ చేసి మీ పొలం వివరాలను సులభంగా భద్రపరచుకోండి."
-      : "Farmer brother! Simply tap any of the picture cards below to set up your land and crop profile effortlessly.";
+      ? "రైతు సోదరా! ఇక్కడ అన్ని రకాల పంటలు కలవు. 'అన్ని పంటలు ఎంచుకోండి' బటన్ నొక్కి లేదా మీకు కావలసిన పంటల బొమ్మలపై క్లిక్ చేసి భద్రపరచండి."
+      : "Farmer brother! All crops across India are available here. Tap 'Select All Crops' or click individual crop cards to set up your profile.";
 
     const utterance = new SpeechSynthesisUtterance(voiceText);
     utterance.lang = language === 'te' ? 'te-IN' : 'en-US';
@@ -122,14 +189,11 @@ export const ProfilePage: React.FC = () => {
     { labelEn: "Rainfed", labelTe: "వర్షాధార సాగు", val: "Rainfed (వర్షాధార సాగు)" }
   ];
 
-  const cropOptions = [
-    { name: "వరి (Paddy)", icon: "🌾" },
-    { name: "పత్తి (Cotton)", icon: "☁️" },
-    { name: "మొక్కజొన్న (Maize)", icon: "🌽" },
-    { name: "వేరుశనగ (Groundnut)", icon: "🥜" },
-    { name: "మిరప (Chilli)", icon: "🌶️" },
-    { name: "టమాటా (Tomato)", icon: "🍅" }
-  ];
+  // Filter crops based on search query
+  const filteredCrops = allCropsList.filter(c => 
+    c.nameEn.toLowerCase().includes(cropSearch.toLowerCase()) ||
+    c.nameTe.includes(cropSearch)
+  );
 
   if (loading) {
     return <div className={`text-center py-8 text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
@@ -138,7 +202,7 @@ export const ProfilePage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8">
       {/* Header with Audio Assistance */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
@@ -150,7 +214,7 @@ export const ProfilePage: React.FC = () => {
               {t('profileTitle')}
             </h2>
             <p className={`text-xs text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
-              {language === 'te' ? 'టైప్ చేయాల్సిన అవసరం లేదు — ఒక్క క్లిక్‌తో మీ పొలం ప్రొఫైల్ ఎంచుకోండి' : 'No typing required — One-tap Visual Profile Setup'}
+              {language === 'te' ? 'భారతదేశపు అన్ని రకాల పంటలు & నేల వివరాలు ఎంచుకునే ప్రొఫైల్' : 'Select All Pan-India Crops & Farm Details for Your Profile'}
             </p>
           </div>
         </div>
@@ -169,20 +233,20 @@ export const ProfilePage: React.FC = () => {
       {savedSuccess && (
         <div className={`bg-emerald-50 border border-emerald-300 text-emerald-900 p-4 rounded-2xl flex items-center space-x-2 text-sm font-semibold ${language === 'te' ? 'font-telugu' : ''}`}>
           <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-          <span>{language === 'te' ? 'రైతు ప్రొఫైల్ విజయవంతంగా భద్రపరచబడింది!' : 'Profile saved successfully! AI will customize farming advice for your land.'}</span>
+          <span>{language === 'te' ? 'రైతు ప్రొఫైల్ విజయవంతంగా భద్రపరచబడింది!' : 'Profile saved successfully! AI will customize farming advice for your crops.'}</span>
         </div>
       )}
 
-      {/* 🚀 ONE-TAP REGIONAL PRESETS FOR UNEDUCATED FARMERS */}
+      {/* ONE-TAP REGIONAL PRESETS */}
       <div className="bg-gradient-to-r from-emerald-900 to-teal-900 p-6 rounded-3xl text-white shadow-lg space-y-3">
         <div className="flex items-center space-x-2">
           <Sparkles className="w-5 h-5 text-amber-300" />
           <h3 className={`font-extrabold text-base ${language === 'te' ? 'font-telugu' : ''}`}>
-            {language === 'te' ? 'ఒక్క క్లిక్‌తో రైతు ప్రొఫైల్ ఎంచుకోండి (One-Tap Presets)' : 'One-Tap Quick Profiles for Farmers'}
+            {language === 'te' ? 'ఉదాహరణ రైతు ప్రొఫైల్స్ (Quick Presets)' : 'One-Tap Quick Profiles for Farmers'}
           </h3>
         </div>
         <p className={`text-xs text-emerald-200 ${language === 'te' ? 'font-telugu' : ''}`}>
-          {language === 'te' ? 'చదవడం లేదా టైప్ చేయడం రాకపోయినా క్రింది బొమ్మపై క్లిక్ చేస్తే ప్రొఫైల్ సెట్ అవుతుంది:' : 'Tap any profile preset below to load instantly:'}
+          {language === 'te' ? 'ఒక్క క్లిక్‌తో మీ రకం ప్రొఫైల్ ఎంచుకోండి:' : 'Tap any profile preset below to load instantly:'}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -192,7 +256,7 @@ export const ProfilePage: React.FC = () => {
           >
             <span className="text-xl block">🌾</span>
             <span className="font-bold text-sm text-white block">వరి రైతు (Paddy)</span>
-            <span className="text-[11px] text-emerald-200 block">వరంగల్ (3 ఎకరాలు, బోరు బావి)</span>
+            <span className="text-[11px] text-emerald-200 block">వరంగల్ (3 ఎకరాలు, వరి, పత్తి, మొక్కజొన్న)</span>
           </button>
 
           <button
@@ -201,7 +265,7 @@ export const ProfilePage: React.FC = () => {
           >
             <span className="text-xl block">☁️</span>
             <span className="font-bold text-sm text-white block">పత్తి రైతు (Cotton)</span>
-            <span className="text-[11px] text-emerald-200 block">ఆదిలాబాద్ (5 ఎకరాలు, నల్లరేగడి)</span>
+            <span className="text-[11px] text-emerald-200 block">ఆదిలాబాద్ (5 ఎకరాలు, పత్తి, సోయా, కందులు)</span>
           </button>
 
           <button
@@ -210,7 +274,7 @@ export const ProfilePage: React.FC = () => {
           >
             <span className="text-xl block">🌶️</span>
             <span className="font-bold text-sm text-white block">మిరప రైతు (Chilli)</span>
-            <span className="text-[11px] text-emerald-200 block">గుంటూరు (2 ఎకరాలు, కాలువ నీరు)</span>
+            <span className="text-[11px] text-emerald-200 block">గుంటూరు (2 ఎకరాలు, మిరప, టమాటా, పసుపు)</span>
           </button>
         </div>
       </div>
@@ -267,42 +331,76 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Major Crops Visual Selection */}
-        <div className="space-y-2">
-          <label className={`block text-xs font-bold text-slate-700 uppercase tracking-wider ${language === 'te' ? 'font-telugu' : ''}`}>
-            🌾 {language === 'te' ? '3. సాగు చేసే ప్రధాన పంటలు క్లిక్ చేయండి:' : '3. Select Major Crops:'}
-          </label>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-            {cropOptions.map((c, idx) => {
-              const isSelected = (profile.major_crops || '').includes(c.name.split(' ')[0]);
+        {/* 🌟 3. SELECT ALL CROPS SECTION */}
+        <div className="space-y-3 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2">
+            <label className={`block text-xs font-bold text-slate-700 uppercase tracking-wider ${language === 'te' ? 'font-telugu' : ''}`}>
+              🌾 {language === 'te' ? `3. సాగు చేసే పంటలు ఎంచుకోండి (${selectedCropsArray.length} ఎంపిక చేయబడినవి):` : `3. Select Crops for Your Profile (${selectedCropsArray.length} Selected):`}
+            </label>
+
+            {/* Select All Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleSelectAllCrops}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold text-xs border transition ${
+                selectedCropsArray.length === allCropsList.length
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+              } ${language === 'te' ? 'font-telugu' : ''}`}
+            >
+              {selectedCropsArray.length === allCropsList.length ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+              <span>
+                {selectedCropsArray.length === allCropsList.length
+                  ? (language === 'te' ? 'అన్ని పంటలు ఎంపిక తీసివేయి' : 'Deselect All Crops')
+                  : (language === 'te' ? '✅ అన్ని పంటలను ఎంచుకోండి (Select All Crops)' : 'Select All Crops')}
+              </span>
+            </button>
+          </div>
+
+          {/* Search Box for Crops */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <input
+              type="text"
+              value={cropSearch}
+              onChange={(e) => setCropSearch(e.target.value)}
+              placeholder={
+                language === 'te'
+                  ? 'ఏ పంటనైనా ఇక్కడ వెతకండి (ఉదా: గోధుమలు, ఆవాలు, పసుపు, కందులు)...'
+                  : 'Search any crop to add to your profile (e.g., Wheat, Mustard, Turmeric, Pigeonpea)...'
+              }
+              className={`w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs focus:ring-2 focus:ring-emerald-500 ${
+                language === 'te' ? 'font-telugu' : ''
+              }`}
+            />
+          </div>
+
+          {/* Grid of All Pan-India Crops */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 max-h-80 overflow-y-auto p-1">
+            {filteredCrops.map((c, idx) => {
+              const selected = isCropSelected(c.nameTe, c.nameEn);
               return (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => {
-                    const cropText = c.name;
-                    setProfile({
-                      ...profile,
-                      major_crops: isSelected
-                        ? profile.major_crops?.replace(cropText, '').trim()
-                        : `${profile.major_crops || ''}, ${cropText}`.replace(/^, /, '')
-                    });
-                  }}
-                  className={`p-3 rounded-2xl border text-center transition font-semibold text-xs flex flex-col items-center space-y-1 ${
-                    isSelected
-                      ? 'bg-emerald-100 text-emerald-900 border-emerald-400 font-bold shadow-sm'
+                  onClick={() => toggleCropSelection(c.nameTe, c.nameEn)}
+                  className={`p-2.5 rounded-2xl border text-center transition font-semibold text-xs flex flex-col items-center space-y-1 ${
+                    selected
+                      ? 'bg-emerald-700 text-white border-emerald-700 font-bold shadow-sm ring-2 ring-emerald-500'
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="text-2xl">{c.icon}</span>
-                  <span className={language === 'te' ? 'font-telugu' : ''}>{c.name.split(' ')[0]}</span>
+                  <span className="text-xl">{c.icon}</span>
+                  <span className={language === 'te' ? 'font-telugu' : ''}>
+                    {language === 'te' ? c.nameTe : c.nameEn}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Optional Basic Form Fields */}
+        {/* Basic Info Fields */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
           <div>
             <label className={`block text-xs font-semibold text-slate-600 mb-1 ${language === 'te' ? 'font-telugu' : ''}`}>
