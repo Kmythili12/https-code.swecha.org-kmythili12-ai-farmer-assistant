@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { GlobalTeluguKeyboard } from './components/GlobalTeluguKeyboard';
 
 import { Dashboard } from './pages/Dashboard';
 import { ChatPage } from './pages/ChatPage';
@@ -17,7 +18,7 @@ export const App: React.FC = () => {
   return (
     <LanguageProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased relative">
           <Navbar />
           
           <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -32,6 +33,9 @@ export const App: React.FC = () => {
               <Route path="/profile" element={<ProfilePage />} />
             </Routes>
           </main>
+
+          {/* Universal Global Telugu & English Typing Keyboard */}
+          <GlobalTeluguKeyboard />
 
           <Footer />
         </div>
