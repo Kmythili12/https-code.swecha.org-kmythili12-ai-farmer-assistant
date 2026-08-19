@@ -1,5 +1,5 @@
 #!/bin/bash
-# 🌾 AI Farmer Assistant One-Click Deployment Launcher Script
+# 🌾 AI Farmer Assistant Dynamic Network Deployment Launcher
 
 echo "=========================================================="
 echo "🌾 Starting AI Farmer Assistant (Backend & Frontend)"
@@ -14,6 +14,12 @@ fuser -k 8000/tcp 2>/dev/null || true
 fuser -k 5173/tcp 2>/dev/null || true
 
 sleep 1
+
+# Auto-detect current active network IP address
+CURRENT_IP=$(hostname -I | awk '{print $1}')
+if [ -z "$CURRENT_IP" ]; then
+  CURRENT_IP="127.0.0.1"
+fi
 
 # Launch FastAPI Backend
 echo "🚀 Launching FastAPI Backend on port 8000..."
@@ -30,8 +36,8 @@ sleep 2
 echo "=========================================================="
 echo "✅ AI Farmer Assistant is LIVE and Running!"
 echo "=========================================================="
-echo "💻 Computer / Localhost URL: http://localhost:5173"
-echo "📱 Mobile / Local Network URL: http://192.168.0.217:5173"
+echo "💻 Localhost Link: http://localhost:5173"
+echo "📱 Mobile / Wi-Fi Network Link: http://${CURRENT_IP}:5173"
 echo "⚙️ Backend API Documentation: http://localhost:8000/docs"
 echo "=========================================================="
 
