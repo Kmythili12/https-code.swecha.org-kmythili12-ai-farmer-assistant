@@ -59,7 +59,9 @@ class RecommendationReason(BaseModel):
     score: int
     reasons: List[str]
     water_requirement: str
+    telugu_water_requirement: Optional[str] = None
     ideal_season: str
+    telugu_seasons: Optional[str] = None
     precautions: str
     telugu_precautions: Optional[str] = None
 

@@ -32,6 +32,7 @@ export const CropRecommendationPage: React.FC = () => {
     if (reason.includes("Matches medium irrigation")) return "మధ్యస్థ నీటి పారుదల సౌకర్యానికి సరిపోతుంది.";
     if (reason.includes("Drought-tolerant")) return "తక్కువ నీటి లభ్యతలో కూడా తట్టుకోగల వర్షాధార పంట.";
     if (reason.includes("Tolerant to selected soil")) return "సమతుల్య ఎరువుల వాడకంతో ఈ నేలలో పెంచవచ్చు.";
+    if (reason.includes("Requires careful irrigation")) return "అధిక నీటి అవసరం ఉన్నందున క్రమమైన నీటి పారుదల యాజమాన్యం అవసరం.";
     return reason;
   };
 
@@ -142,7 +143,7 @@ export const CropRecommendationPage: React.FC = () => {
                         {language === 'te' && item.telugu_name ? item.telugu_name : item.crop_name}
                       </h4>
                       <span className={`text-xs text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
-                        {t('waterDemand')}: <strong>{item.water_requirement}</strong> | {t('seasonLabel')}: {item.ideal_season}
+                        {t('waterDemand')}: <strong>{language === 'te' && item.telugu_water_requirement ? item.telugu_water_requirement : item.water_requirement}</strong> | {t('seasonLabel')}: {language === 'te' && item.telugu_seasons ? item.telugu_seasons : item.ideal_season}
                       </span>
                     </div>
                   </div>

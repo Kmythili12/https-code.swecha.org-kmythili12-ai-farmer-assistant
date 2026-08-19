@@ -1,68 +1,78 @@
+import logging
 import json
-import os
-from typing import List
-from app.schemas.domain import CropRecommendationRequest, CropRecommendationResponse, RecommendationReason
+from pathlib import Path
+from typing import List, Dict, Any
+from app.schemas.domain import CropRecommendationResponse, RecommendationReason
 
-class CropRecommendationService:
-    def __init__(self, data_path: str = "data/agriculture/crops_data.json"):
-        self.crops = []
-        if os.path.exists(data_path):
+logger = logging.getLogger(__name__)
+
+class CropRecommendationEngine:
+    def __init__(self):
+        self.crops_data = self._load_crops_data()
+
+    def _load_crops_data(self) -> List[Dict[str, Any]]:
+        # Root data path
+        base_dir = Path(__file__).resolve().parent.parent.parent.parent
+        data_path = base_dir / "data" / "agriculture" / "crops_data.json"
+
+        if not data_path.exists():
+            logger.warning(f"Crops data file not found at {data_path}, using fallback.")
+            return []
+
+        try:
             with open(data_path, "r", encoding="utf-8") as f:
-                self.crops = json.load(f)
+                return json.load(f)
+        except Exception as e:
+            logger.error(f"Error loading crops_data.json: {e}")
+            return []
 
-    def recommend(self, req: CropRecommendationRequest) -> CropRecommendationResponse:
-        results: List[RecommendationReason] = []
+    def recommend(self, soil_type: str, season: str, water_availability: str) -> CropRecommendationResponse:
+        soil_type_norm = soil_type.lower().strip()
+        season_norm = season.lower().strip()
+        water_norm = water_availability.lower().strip()
 
-        soil_req = req.soil_type.lower()
-        season_req = req.season.lower()
-        water_req = req.water_availability.lower()
-
-        for crop in self.crops:
-            score = 0
+        results = []
+        for crop in self.crops_data:
+            score = 50
             reasons = []
 
-            # Soil score
+            # 1. Soil Match Check
             crop_soils = [s.lower() for s in crop.get("soil_type", [])]
-            soil_match = any(soil_req in s or s in soil_req for s in crop_soils)
-            if soil_match:
-                score += 35
-                reasons.append(f"Highly compatible with {req.soil_type} soil type.")
+            if any(soil_type_norm in s for s in crop_soils):
+                score += 25
+                reasons.append(f"Highly compatible with {soil_type} soil type.")
             else:
-                score += 10
                 reasons.append(f"Tolerant to selected soil with proper soil amendment.")
 
-            # Season score
+            # 2. Season Match Check
             crop_seasons = [s.lower() for s in crop.get("seasons", [])]
-            season_match = any(season_req in s for s in crop_seasons) or "annual" in "".join(crop_seasons).lower()
-            if season_match:
-                score += 35
-                reasons.append(f"Ideal for the {req.season.title()} cropping season.")
-            else:
-                score += 5
-                reasons.append(f"Secondary choice for {req.season.title()} season.")
+            if any(season_norm in s for s in crop_seasons) or "annual / perennial" in [s.lower() for s in crop.get("seasons", [])]:
+                score += 15
+                reasons.append(f"Ideal for the {season.capitalize()} cropping season.")
 
-            # Water availability score
-            crop_water = crop.get("water_requirement", "Medium").lower()
-            if water_req == "high" and ("high" in crop_water or "medium" in crop_water):
-                score += 30
-                reasons.append("Sufficient water available to support crop water demand.")
-            elif water_req == "medium" and ("medium" in crop_water or "low" in crop_water):
-                score += 30
-                reasons.append("Matches medium irrigation availability.")
-            elif water_req == "low" and "low" in crop_water:
-                score += 30
-                reasons.append("Drought-tolerant crop suitable for low water availability.")
-            else:
+            # 3. Water Requirement Check
+            req = crop.get("water_requirement", "Medium").lower()
+            if water_norm == "high" and "high" in req:
                 score += 10
-                reasons.append(f"Requires careful irrigation scheduling ({crop.get('water_requirement')} water requirement).")
+                reasons.append("Sufficient water available for high water-demand crop.")
+            elif water_norm == "medium" and ("medium" in req or "low to medium" in req):
+                score += 10
+                reasons.append("Matches medium irrigation availability.")
+            elif water_norm == "low" and ("low" in req or "low to medium" in req):
+                score += 10
+                reasons.append("Drought-tolerant crop suitable for rainfed / low-water condition.")
+            elif "very high" in req:
+                reasons.append("Requires careful irrigation scheduling (Very High water requirement).")
 
             results.append(RecommendationReason(
                 crop_name=crop.get("crop_name"),
                 telugu_name=crop.get("telugu_name"),
-                score=score,
+                score=min(100, score),
                 reasons=reasons,
                 water_requirement=crop.get("water_requirement", "Medium"),
+                telugu_water_requirement=crop.get("telugu_water_requirement", "మధ్యస్థం"),
                 ideal_season=", ".join(crop.get("seasons", [])),
+                telugu_seasons=crop.get("telugu_seasons", "ఖరీఫ్"),
                 precautions=crop.get("precautions", ""),
                 telugu_precautions=crop.get("telugu_precautions", "")
             ))
@@ -70,10 +80,10 @@ class CropRecommendationService:
         # Sort recommendations by score descending
         results.sort(key=lambda x: x.score, reverse=True)
 
-        summary = f"Based on transparent rule evaluation for {req.soil_type} soil, {req.season.title()} season, and {req.water_availability} water availability:"
+        summary = f"Evaluated {len(results)} crops against soil: '{soil_type}', season: '{season}', water: '{water_availability}'."
         return CropRecommendationResponse(
             recommendations=results,
             summary_advice=summary
         )
 
-crop_service = CropRecommendationService()
+crop_engine = CropRecommendationEngine()

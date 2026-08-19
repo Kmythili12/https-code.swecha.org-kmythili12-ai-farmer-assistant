@@ -1,20 +1,21 @@
 export type Language = 'en' | 'te';
 
-export interface SourceItem {
-  title: string;
-  source: string;
-  snippet?: string;
-  crop?: string;
-}
-
 export interface ChatMessage {
   id: string;
   sender: 'user' | 'assistant';
   message: string;
-  language: Language;
-  sources?: SourceItem[];
+  language: string;
+  sources?: { title: string; source: string }[];
   timestamp: string;
   isDemo?: boolean;
+}
+
+export interface WeatherForecastDay {
+  date: string;
+  temp_min: number;
+  temp_max: number;
+  condition: string;
+  rain_probability: number;
 }
 
 export interface WeatherData {
@@ -27,13 +28,7 @@ export interface WeatherData {
   wind_speed: number;
   condition: string;
   rain_probability: number;
-  forecast: {
-    date: string;
-    temp_min: number;
-    temp_max: number;
-    condition: string;
-    rain_probability: number;
-  }[];
+  forecast: WeatherForecastDay[];
   farming_advice: string;
   is_demo_data: boolean;
 }
@@ -44,7 +39,9 @@ export interface CropRecommendationItem {
   score: number;
   reasons: string[];
   water_requirement: string;
+  telugu_water_requirement?: string;
   ideal_season: string;
+  telugu_seasons?: string;
   precautions: string;
   telugu_precautions?: string;
 }
@@ -74,7 +71,6 @@ export interface GovernmentScheme {
   eligibility: string;
   benefits: string;
   required_documents: string;
-  application_process: string;
   official_url: string;
 }
 
@@ -95,14 +91,13 @@ export interface MarketPrice {
 }
 
 export interface FarmerProfile {
-  id?: number;
   name: string;
   preferred_language: Language;
-  location: string;
-  district: string;
-  state: string;
-  land_size_acres: number;
-  soil_type: string;
-  irrigation_type: string;
-  major_crops: string;
+  location?: string;
+  district?: string;
+  state?: string;
+  land_size_acres?: number;
+  soil_type?: string;
+  irrigation_type?: string;
+  major_crops?: string;
 }
