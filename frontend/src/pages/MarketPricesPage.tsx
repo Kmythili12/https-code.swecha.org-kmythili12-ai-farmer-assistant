@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, AlertCircle, Search } from 'lucide-react';
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, AlertCircle, Search, Layers } from 'lucide-react';
 import { apiService } from '../services/api';
 import { MarketPrice } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -43,12 +43,9 @@ export const MarketPricesPage: React.FC = () => {
     setFilteredPrices(result);
   }, [searchQuery, selectedCrop, allPrices]);
 
-  // Extract unique crop names for the dropdown
-  const uniqueCrops = Array.from(new Set(allPrices.map(p => p.crop)));
-
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      {/* Title */}
+      {/* Header */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
@@ -70,6 +67,21 @@ export const MarketPricesPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Overview Status Bar */}
+      <div className="bg-emerald-800 text-white p-4 rounded-2xl shadow-md flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <Layers className="w-5 h-5 text-emerald-300" />
+          <span className={`font-bold text-sm ${language === 'te' ? 'font-telugu' : ''}`}>
+            {language === 'te'
+              ? `మొత్తం మార్కెట్ పంటలు (${allPrices.length} రకాలు లభ్యం)`
+              : `Overall Market Commodities (${allPrices.length} Total Listed)`}
+          </span>
+        </div>
+        <span className="text-xs bg-emerald-700 text-emerald-100 font-semibold px-3 py-1 rounded-full border border-emerald-600">
+          {language === 'te' ? 'అన్ని మార్కెట్లు' : 'All Mandis'}
+        </span>
+      </div>
+
       {/* Filter & Search Bar */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
         {/* Search Input Box */}
@@ -82,7 +94,7 @@ export const MarketPricesPage: React.FC = () => {
             placeholder={
               language === 'te'
                 ? 'ఏ పంట లేదా మార్కెట్ పేరునైనా వెతకండి (ఉదా: పసుపు, ఉల్లి, వరి, Guntur)...'
-                : 'Search any crop or mandi location (e.g., Turmeric, Onion, Paddy, Guntur)...'
+                : 'Search overall market crops or mandis (e.g. Turmeric, Onion, Paddy)...'
             }
             className={`w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 ${
               language === 'te' ? 'font-telugu' : ''
@@ -90,15 +102,17 @@ export const MarketPricesPage: React.FC = () => {
           />
         </div>
 
-        {/* Dynamic Crop Dropdown */}
+        {/* Dropdown with Default "All Crops" */}
         <select
           value={selectedCrop}
           onChange={(e) => setSelectedCrop(e.target.value)}
-          className={`bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 ${
+          className={`bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 font-medium ${
             language === 'te' ? 'font-telugu' : ''
           }`}
         >
-          <option value="">{t('allCrops')} ({uniqueCrops.length} {language === 'te' ? 'పంటలు' : 'Crops'})</option>
+          <option value="">
+            {language === 'te' ? 'అన్ని పంటలు (All Crops Overall)' : 'All Crops Overall'}
+          </option>
           {allPrices.map((item) => (
             <option key={item.id} value={item.crop}>
               {language === 'te' && item.telugu_crop ? item.telugu_crop : item.crop}
@@ -110,11 +124,11 @@ export const MarketPricesPage: React.FC = () => {
       {/* Prices Grid */}
       {loading ? (
         <div className={`text-center py-8 text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
-          {language === 'te' ? 'మార్కెట్ మద్దతు ధరల వివరాలను సేకరిస్తోంది...' : 'Loading market mandi prices...'}
+          {language === 'te' ? 'మార్కెట్ మద్దతు ధరల వివరాలను సేకరిస్తోంది...' : 'Loading overall market mandi prices...'}
         </div>
       ) : filteredPrices.length === 0 ? (
         <div className={`bg-white p-8 rounded-2xl text-center text-slate-500 border border-slate-200 ${language === 'te' ? 'font-telugu' : ''}`}>
-          {language === 'te' ? 'మీరు వెతికిన పంట వివరాలు లభించలేదు. దయచేసి మరొక పేరుతో వెతకండి.' : 'No crop mandi prices found matching your query.'}
+          {language === 'te' ? 'మీరు వెతికిన పంట వివరాలు లభించలేదు. దయచేసి మరొక పేరుతో వెతకండి.' : 'No crop mandi prices found matching your search query.'}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
