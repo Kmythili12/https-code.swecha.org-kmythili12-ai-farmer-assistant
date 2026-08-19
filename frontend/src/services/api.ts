@@ -9,7 +9,14 @@ import {
 } from '../types';
 
 const getBaseUrl = () => {
+  const metaEnv = (import.meta as any).env;
+  if (metaEnv && metaEnv.VITE_API_URL) {
+    return metaEnv.VITE_API_URL;
+  }
   if (typeof window !== 'undefined' && window.location.hostname) {
+    if (window.location.hostname.includes('onrender.com')) {
+      return 'https://ai-farmer-assistant-backend.onrender.com/api/v1';
+    }
     return `http://${window.location.hostname}:8000/api/v1`;
   }
   return 'http://localhost:8000/api/v1';
@@ -28,69 +35,96 @@ export const apiService = {
   // Health
   checkHealth: async () => {
     const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-    const res = await axios.get(`http://${hostname}:8000/health`);
+    const healthUrl = window.location.hostname.includes('onrender.com') 
+      ? 'https://ai-farmer-assistant-backend.onrender.com/health'
+      : `http://${hostname}:8000/health`;
+    const res = await axios.get(healthUrl);
     return res.data;
   },
 
-  // AI Chat
-  sendChatMessage: async (message: string, language: string = 'en', session_id?: string) => {
-    const res = await client.post('/chat', { message, language, session_id });
+  // RAG Chat
+  sendChatMessage: async (message: string, language: string = 'te', farmerContext?: any) => {
+    const res = await client.post('/chat', {
+      message,
+      language,
+      farmer_context: farmerContext
+    });
     return res.data;
   },
 
-  // Weather
-  getWeather: async (lat: number = 17.9784, lon: number = 79.5941, location: string = 'Warangal, Telangana'): Promise<WeatherData> => {
-    const res = await client.get('/weather', { params: { latitude: lat, longitude: lon, location } });
+  // Speech Audio
+  sendSpeechAudio: async (audioBlob: Blob, language: string = 'te') => {
+    const formData = new FormData();
+    formData.append('file', audioBlob, 'audio.webm');
+    formData.append('language', language);
+    const res = await client.post('/voice/stt', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
     return res.data;
   },
 
   // Crop Recommendation
-  recommendCrops: async (soil_type: string, season: string, water_availability: string): Promise<CropRecommendationResponse> => {
-    const res = await client.post('/crops/recommend', { soil_type, season, water_availability });
-    return res.data;
+  recommendCrops: async (soilType: string, season: string, waterAvailability: string, acres: number = 3) => {
+    const res = await client.post('/crops/recommend', {
+      soil_type: soilType,
+      season,
+      water_availability: waterAvailability,
+      acres
+    });
+    return res.data as CropRecommendationResponse;
+  },
+
+  // Weather
+  getWeatherForecast: async (lat: number = 17.9784, lon: number = 79.5941, location: string = 'Warangal, Telangana') => {
+    const res = await client.get('/weather', {
+      params: { latitude: lat, longitude: lon, location }
+    });
+    return res.data as WeatherData;
+  },
+
+  getWeather: async (lat: number = 17.9784, lon: number = 79.5941, location: string = 'Warangal, Telangana') => {
+    const res = await client.get('/weather', {
+      params: { latitude: lat, longitude: lon, location }
+    });
+    return res.data as WeatherData;
   },
 
   // Disease Detection
-  analyzeDiseaseImage: async (file: File): Promise<DiseaseAnalysisResult> => {
+  analyzeDiseaseImage: async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
     const res = await client.post('/disease/analyze', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
     });
-    return res.data;
-  },
-
-  // Voice STT
-  sendSpeechAudio: async (audioBlob: Blob, language: string = 'en'): Promise<{ text: string; language: string }> => {
-    const formData = new FormData();
-    formData.append('file', audioBlob, 'speech.wav');
-    formData.append('language', language);
-    const res = await client.post('/voice/stt', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return res.data;
+    return res.data as DiseaseAnalysisResult;
   },
 
   // Government Schemes
-  getSchemes: async (search?: string, category?: string): Promise<GovernmentScheme[]> => {
-    const res = await client.get('/schemes', { params: { search, category } });
-    return res.data;
+  getSchemes: async (category?: string, search?: string) => {
+    const res = await client.get('/schemes', {
+      params: { category, search }
+    });
+    return res.data as GovernmentScheme[];
   },
 
   // Market Prices
-  getMarketPrices: async (crop?: string, state?: string): Promise<MarketPrice[]> => {
-    const res = await client.get('/market/prices', { params: { crop, state } });
-    return res.data;
+  getMarketPrices: async (crop?: string, state?: string) => {
+    const res = await client.get('/market/prices', {
+      params: { crop, state }
+    });
+    return res.data as MarketPrice[];
   },
 
-  // Farmer Profile
-  getProfile: async (): Promise<FarmerProfile> => {
+  // Profile
+  getProfile: async () => {
     const res = await client.get('/profile');
-    return res.data;
+    return res.data as FarmerProfile;
   },
 
-  updateProfile: async (profile: FarmerProfile): Promise<FarmerProfile> => {
+  updateProfile: async (profile: FarmerProfile) => {
     const res = await client.post('/profile', profile);
-    return res.data;
-  },
+    return res.data as FarmerProfile;
+  }
 };
