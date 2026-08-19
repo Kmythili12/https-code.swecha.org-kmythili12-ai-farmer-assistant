@@ -1,22 +1,50 @@
 import React, { useEffect, useState } from 'react';
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, AlertCircle } from 'lucide-react';
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, AlertCircle, Search } from 'lucide-react';
 import { apiService } from '../services/api';
 import { MarketPrice } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
 export const MarketPricesPage: React.FC = () => {
   const { language, t } = useLanguage();
-  const [prices, setPrices] = useState<MarketPrice[]>([]);
-  const [cropFilter, setCropFilter] = useState('');
+  const [allPrices, setAllPrices] = useState<MarketPrice[]>([]);
+  const [filteredPrices, setFilteredPrices] = useState<MarketPrice[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCrop, setSelectedCrop] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    apiService.getMarketPrices(cropFilter)
-      .then(setPrices)
+    apiService.getMarketPrices('')
+      .then((data) => {
+        setAllPrices(data);
+        setFilteredPrices(data);
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [cropFilter]);
+  }, []);
+
+  useEffect(() => {
+    let result = allPrices;
+
+    if (selectedCrop) {
+      result = result.filter(p => p.crop === selectedCrop);
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        p => p.crop.toLowerCase().includes(q) ||
+             (p.telugu_crop || '').toLowerCase().includes(q) ||
+             p.market.toLowerCase().includes(q) ||
+             p.district.toLowerCase().includes(q)
+      );
+    }
+
+    setFilteredPrices(result);
+  }, [searchQuery, selectedCrop, allPrices]);
+
+  // Extract unique crop names for the dropdown
+  const uniqueCrops = Array.from(new Set(allPrices.map(p => p.crop)));
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -42,21 +70,40 @@ export const MarketPricesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
-        <label className={`text-xs font-semibold text-slate-600 ${language === 'te' ? 'font-telugu' : ''}`}>{t('filterCrop')}</label>
+      {/* Filter & Search Bar */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+        {/* Search Input Box */}
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              language === 'te'
+                ? 'ఏ పంట లేదా మార్కెట్ పేరునైనా వెతకండి (ఉదా: పసుపు, ఉల్లి, వరి, Guntur)...'
+                : 'Search any crop or mandi location (e.g., Turmeric, Onion, Paddy, Guntur)...'
+            }
+            className={`w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 ${
+              language === 'te' ? 'font-telugu' : ''
+            }`}
+          />
+        </div>
+
+        {/* Dynamic Crop Dropdown */}
         <select
-          value={cropFilter}
-          onChange={(e) => setCropFilter(e.target.value)}
-          className={`bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 ${language === 'te' ? 'font-telugu' : ''}`}
+          value={selectedCrop}
+          onChange={(e) => setSelectedCrop(e.target.value)}
+          className={`bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 ${
+            language === 'te' ? 'font-telugu' : ''
+          }`}
         >
-          <option value="">{t('allCrops')}</option>
-          <option value="Paddy">{language === 'te' ? 'వరి' : 'Paddy / Rice (వరి)'}</option>
-          <option value="Cotton">{language === 'te' ? 'పత్తి' : 'Cotton (పత్తి)'}</option>
-          <option value="Chilli">{language === 'te' ? 'ఎండు మిరప' : 'Chilli (మిరప)'}</option>
-          <option value="Groundnut">{language === 'te' ? 'వేరుశనగ' : 'Groundnut (వేరుశనగ)'}</option>
-          <option value="Maize">{language === 'te' ? 'మొక్కజొన్న' : 'Maize (మొక్కజొన్న)'}</option>
-          <option value="Tomato">{language === 'te' ? 'టమాటా' : 'Tomato (టమాటా)'}</option>
+          <option value="">{t('allCrops')} ({uniqueCrops.length} {language === 'te' ? 'పంటలు' : 'Crops'})</option>
+          {allPrices.map((item) => (
+            <option key={item.id} value={item.crop}>
+              {language === 'te' && item.telugu_crop ? item.telugu_crop : item.crop}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -65,10 +112,14 @@ export const MarketPricesPage: React.FC = () => {
         <div className={`text-center py-8 text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
           {language === 'te' ? 'మార్కెట్ మద్దతు ధరల వివరాలను సేకరిస్తోంది...' : 'Loading market mandi prices...'}
         </div>
+      ) : filteredPrices.length === 0 ? (
+        <div className={`bg-white p-8 rounded-2xl text-center text-slate-500 border border-slate-200 ${language === 'te' ? 'font-telugu' : ''}`}>
+          {language === 'te' ? 'మీరు వెతికిన పంట వివరాలు లభించలేదు. దయచేసి మరొక పేరుతో వెతకండి.' : 'No crop mandi prices found matching your query.'}
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {prices.map((item) => (
-            <div key={item.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          {filteredPrices.map((item) => (
+            <div key={item.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3 hover:shadow-md transition">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className={`font-extrabold text-lg text-slate-800 ${language === 'te' ? 'font-telugu' : ''}`}>
