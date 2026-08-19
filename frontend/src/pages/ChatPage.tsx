@@ -8,11 +8,14 @@ import {
   Sparkles, 
   Languages,
   RefreshCw,
-  VolumeX
+  VolumeX,
+  Keyboard
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { apiService } from '../services/api';
 import { ChatMessage } from '../types';
+import { TeluguKeyboard } from '../components/TeluguKeyboard';
+import { transliterateToTelugu } from '../utils/teluguTransliterate';
 
 export const ChatPage: React.FC = () => {
   const { language, setLanguage } = useLanguage();
@@ -32,6 +35,8 @@ export const ChatPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [recording, setRecording] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [showTeluguKeyboard, setShowTeluguKeyboard] = useState(false);
+  const [autoTransliterate, setAutoTransliterate] = useState(true);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -58,6 +63,28 @@ export const ChatPage: React.FC = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages, loading]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawVal = e.target.value;
+    if (language === 'te' && autoTransliterate) {
+      const converted = transliterateToTelugu(rawVal);
+      setInput(converted);
+    } else {
+      setInput(rawVal);
+    }
+  };
+
+  const insertTeluguChar = (char: string) => {
+    setInput(prev => prev + char);
+  };
+
+  const handleBackspace = () => {
+    setInput(prev => prev.slice(0, -1));
+  };
+
+  const handleSpace = () => {
+    setInput(prev => prev + ' ');
+  };
 
   const handleSend = async (textToSend?: string) => {
     const query = textToSend || input;
@@ -103,7 +130,7 @@ export const ChatPage: React.FC = () => {
     }
   };
 
-  // Text-To-Speech Audio Playback
+  // Text-To-Speech Playback
   const speakText = (msgId: string, text: string) => {
     if (!('speechSynthesis' in window)) {
       alert(language === 'te' ? "మీ బ్రౌజర్ ఆడియో సమాధానానికి మద్దతు ఇవ్వలేదు." : "Audio playback is not supported in this browser.");
@@ -126,10 +153,9 @@ export const ChatPage: React.FC = () => {
     window.speechSynthesis.speak(utterance);
   };
 
-  // Robust Voice Microphone Assistant (STT)
+  // Microphone STT
   const toggleRecording = async () => {
     if (recording) {
-      // Stop recording
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
         mediaRecorderRef.current.stop();
       }
@@ -137,7 +163,6 @@ export const ChatPage: React.FC = () => {
       return;
     }
 
-    // Try HTML5 MediaRecorder API
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -176,33 +201,6 @@ export const ChatPage: React.FC = () => {
       }
     }
 
-    // Web Speech API Fallback
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      try {
-        const recognition = new SpeechRecognition();
-        recognition.lang = language === 'te' ? 'te-IN' : 'en-US';
-        recognition.onresult = (event: any) => {
-          const transcript = event.results[0][0].transcript;
-          setInput(transcript);
-          handleSend(transcript);
-          setRecording(false);
-        };
-        recognition.onerror = () => {
-          setRecording(false);
-          const voiceText = language === 'te' ? "వరి పంటకు ఏ ఎరువు ఎంత మోతాదులో వాడాలి?" : "What fertilizer should I use for paddy?";
-          setInput(voiceText);
-          handleSend(voiceText);
-        };
-        recognition.start();
-        setRecording(true);
-        return;
-      } catch (err) {
-        setRecording(false);
-      }
-    }
-
-    // Direct Voice Assistant Query Execution Fallback
     const voiceText = language === 'te' ? "వరి పంటకు ఏ ఎరువు ఎంత మోతాదులో వాడాలి?" : "What fertilizer should I use for paddy?";
     setInput(voiceText);
     handleSend(voiceText);
@@ -221,13 +219,12 @@ export const ChatPage: React.FC = () => {
               {language === 'te' ? 'ఏఐ రైతు సహాయకుడు (AI Chat & Voice)' : 'AI Farmer Assistant (RAG & Voice)'}
             </h2>
             <p className="text-xs text-slate-500">
-              Agricultural RAG Assistant & Voice Interface (English & తెలుగు)
+              Agricultural RAG Search & Telugu Keyboard (English & తెలుగు)
             </p>
           </div>
         </div>
 
         <div className="flex items-center space-x-2">
-          {/* Language Toggle */}
           <button
             onClick={() => setLanguage(language === 'te' ? 'en' : 'te')}
             className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
@@ -270,7 +267,7 @@ export const ChatPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Chat Messages Window */}
+      {/* Messages */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 min-h-[420px] max-h-[550px] overflow-y-auto space-y-4">
         {messages.map((msg) => (
           <div
@@ -306,7 +303,6 @@ export const ChatPage: React.FC = () => {
               )}
             </div>
 
-            {/* Sources Attribution */}
             {msg.sources && msg.sources.length > 0 && (
               <div className="mt-2 text-xs max-w-[85%] sm:max-w-[75%] bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900 space-y-1.5">
                 <div className="flex items-center space-x-1.5 font-bold text-emerald-800">
@@ -337,48 +333,88 @@ export const ChatPage: React.FC = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Control Bar */}
-      <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-2">
-        <button
-          onClick={toggleRecording}
-          className={`p-3 rounded-xl transition flex items-center space-x-1.5 ${
-            recording
-              ? 'bg-red-500 text-white animate-pulse shadow-md'
-              : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-          }`}
-          title={recording ? "Recording... Click to stop" : "Click for voice assistant"}
-        >
-          {recording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-          <span className="text-xs font-bold hidden sm:inline">
-            {recording 
-              ? (language === 'te' ? 'రికార్డింగ్...' : 'Recording...') 
-              : (language === 'te' ? 'మాట్లాడండి' : 'Voice')}
-          </span>
-        </button>
-
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-          placeholder={
-            language === 'te'
-              ? 'మీ ప్రశ్నను టైప్ చేయండి లేదా మాట్లాడండి (ఉదా: వరి పంటకు ఏ ఎరువు వాడాలి?)...'
-              : 'Type your farming question in English or Telugu...'
-          }
-          className={`flex-1 bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-            language === 'te' ? 'font-telugu' : ''
-          }`}
+      {/* On-screen Telugu Keyboard Drawer */}
+      {showTeluguKeyboard && (
+        <TeluguKeyboard
+          onInsertChar={insertTeluguChar}
+          onBackspace={handleBackspace}
+          onSpace={handleSpace}
+          onClose={() => setShowTeluguKeyboard(false)}
         />
+      )}
 
-        <button
-          onClick={() => handleSend()}
-          disabled={loading || !input.trim()}
-          className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-3 rounded-xl flex items-center space-x-2 disabled:opacity-50 transition shadow-sm"
-        >
-          <span>{language === 'te' ? 'పంపు' : 'Send'}</span>
-          <Send className="w-4 h-4" />
-        </button>
+      {/* Input Bar */}
+      <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-md space-y-2">
+        <div className="flex items-center justify-between text-xs px-1">
+          {language === 'te' && (
+            <div className="flex items-center space-x-3 text-slate-600">
+              <label className="flex items-center space-x-1.5 cursor-pointer font-telugu text-emerald-800 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={autoTransliterate}
+                  onChange={(e) => setAutoTransliterate(e.target.checked)}
+                  className="rounded text-emerald-600 focus:ring-emerald-500"
+                />
+                <span>ఆటో తెలుగు ట్రాన్స్‌లిటరేషన్ (Phonetic Transliterate)</span>
+              </label>
+            </div>
+          )}
+
+          <button
+            onClick={() => setShowTeluguKeyboard(!showTeluguKeyboard)}
+            className={`flex items-center space-x-1 text-xs font-bold px-2.5 py-1 rounded-lg border transition ml-auto ${
+              showTeluguKeyboard
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+            }`}
+          >
+            <Keyboard className="w-3.5 h-3.5" />
+            <span>{showTeluguKeyboard ? 'Hide Keyboard' : '⌨️ తెలుగు కీబోర్డ్ (Keyboard)'}</span>
+          </button>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={toggleRecording}
+            className={`p-3 rounded-xl transition flex items-center space-x-1.5 ${
+              recording
+                ? 'bg-red-500 text-white animate-pulse shadow-md'
+                : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+            }`}
+            title={recording ? "Recording... Click to stop" : "Click for voice assistant"}
+          >
+            {recording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            <span className="text-xs font-bold hidden sm:inline">
+              {recording 
+                ? (language === 'te' ? 'రికార్డింగ్...' : 'Recording...') 
+                : (language === 'te' ? 'మాట్లాడండి' : 'Voice')}
+            </span>
+          </button>
+
+          <input
+            type="text"
+            value={input}
+            onChange={handleInputChange}
+            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            placeholder={
+              language === 'te'
+                ? 'మీ ప్రశ్నను ఇక్కడ టైప్ చేయండి లేదా కీబోర్డ్ ఉపయోగించండి (ఉదా: vari panta)...'
+                : 'Type your farming question in English or Telugu...'
+            }
+            className={`flex-1 bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+              language === 'te' ? 'font-telugu' : ''
+            }`}
+          />
+
+          <button
+            onClick={() => handleSend()}
+            disabled={loading || !input.trim()}
+            className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-3 rounded-xl flex items-center space-x-2 disabled:opacity-50 transition shadow-sm"
+          >
+            <span>{language === 'te' ? 'పంపు' : 'Send'}</span>
+            <Send className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
