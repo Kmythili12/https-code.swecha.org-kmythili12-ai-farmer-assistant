@@ -17,14 +17,14 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
 
   const navLinks = [
-    { path: '/', label: 'Home', icon: Sprout },
-    { path: '/chat', label: 'Ask AI', icon: MessageSquareText },
-    { path: '/crops', label: 'Crops', icon: Sprout },
-    { path: '/weather', label: 'Weather', icon: CloudSun },
-    { path: '/disease', label: 'Disease Detection', icon: ScanSearch },
-    { path: '/schemes', label: 'Schemes', icon: Landmark },
-    { path: '/market', label: 'Market Prices', icon: TrendingUp },
-    { path: '/profile', label: 'Profile', icon: User },
+    { path: '/', labelKey: 'navHome', icon: Sprout },
+    { path: '/chat', labelKey: 'navAskAI', icon: MessageSquareText },
+    { path: '/crops', labelKey: 'navCrops', icon: Sprout },
+    { path: '/weather', labelKey: 'navWeather', icon: CloudSun },
+    { path: '/disease', labelKey: 'navDisease', icon: ScanSearch },
+    { path: '/schemes', labelKey: 'navSchemes', icon: Landmark },
+    { path: '/market', labelKey: 'navMarket', icon: TrendingUp },
+    { path: '/profile', labelKey: 'navProfile', icon: User },
   ];
 
   return (
@@ -37,10 +37,10 @@ export const Navbar: React.FC = () => {
               <Sprout className="h-7 w-7 text-emerald-200" />
             </div>
             <div>
-              <span className="font-bold text-xl tracking-tight block leading-none">
+              <span className={`font-bold text-xl tracking-tight block leading-none ${language === 'te' ? 'font-telugu' : ''}`}>
                 🌾 {t('appTitle')}
               </span>
-              <span className="text-xs text-emerald-200 block font-normal mt-0.5">
+              <span className={`text-xs text-emerald-200 block font-normal mt-0.5 ${language === 'te' ? 'font-telugu' : ''}`}>
                 {t('subTitle')}
               </span>
             </div>
@@ -59,16 +59,16 @@ export const Navbar: React.FC = () => {
                     isActive
                       ? 'bg-emerald-700 text-white shadow-sm'
                       : 'text-emerald-100 hover:bg-emerald-700/60 hover:text-white'
-                  }`}
+                  } ${language === 'te' ? 'font-telugu' : ''}`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span>{link.label}</span>
+                  <span>{t(link.labelKey)}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Language Switcher Button */}
+          {/* Language Switcher Toggle */}
           <div className="flex items-center space-x-2">
             <div className="flex items-center bg-emerald-900/60 p-1 rounded-lg border border-emerald-700">
               <Globe className="w-4 h-4 text-emerald-300 ml-1.5 mr-1" />
@@ -97,8 +97,8 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Bar */}
-      <div className="md:hidden flex overflow-x-auto bg-emerald-900/95 py-2 px-3 border-t border-emerald-700 text-xs space-x-2">
+      {/* Mobile Nav */}
+      <div className={`md:hidden flex overflow-x-auto bg-emerald-900/95 py-2 px-3 border-t border-emerald-700 text-xs space-x-2 ${language === 'te' ? 'font-telugu' : ''}`}>
         {navLinks.map((link) => (
           <Link
             key={link.path}
@@ -107,7 +107,7 @@ export const Navbar: React.FC = () => {
               location.pathname === link.path ? 'bg-emerald-500 text-white' : 'text-emerald-200'
             }`}
           >
-            {link.label}
+            {t(link.labelKey)}
           </Link>
         ))}
       </div>

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ScanSearch, Upload, ShieldAlert, CheckCircle2, FileImage } from 'lucide-react';
+import { ScanSearch, ShieldAlert, CheckCircle2, FileImage } from 'lucide-react';
 import { apiService } from '../services/api';
 import { DiseaseAnalysisResult } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
 export const DiseaseDetectionPage: React.FC = () => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -41,11 +41,11 @@ export const DiseaseDetectionPage: React.FC = () => {
           <ScanSearch className="w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-800">
-            {language === 'te' ? 'పంట తెగుళ్ల గుర్తింపు వ్యవస్థ' : 'Crop Disease Detection AI'}
+          <h2 className={`text-xl font-bold text-slate-800 ${language === 'te' ? 'font-telugu' : ''}`}>
+            {t('diseaseTitle')}
           </h2>
-          <p className="text-xs text-slate-500">
-            Upload leaf photo for symptom analysis & organic management practices
+          <p className={`text-xs text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
+            {t('diseaseSub')}
           </p>
         </div>
       </div>
@@ -66,10 +66,10 @@ export const DiseaseDetectionPage: React.FC = () => {
             ) : (
               <>
                 <FileImage className="w-12 h-12 text-slate-400 mx-auto" />
-                <div className="text-sm font-semibold text-slate-700">
-                  Click to select crop leaf photo (Tomato, Cotton, Paddy)
+                <div className={`text-sm font-semibold text-slate-700 ${language === 'te' ? 'font-telugu' : ''}`}>
+                  {t('clickPhoto')}
                 </div>
-                <p className="text-xs text-slate-500">Supports PNG, JPG, WebP</p>
+                <p className="text-xs text-slate-500">PNG, JPG, WebP</p>
               </>
             )}
           </label>
@@ -78,10 +78,10 @@ export const DiseaseDetectionPage: React.FC = () => {
         <button
           onClick={handleAnalyze}
           disabled={!selectedFile || loading}
-          className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3.5 rounded-xl shadow-md transition disabled:opacity-50 flex items-center justify-center space-x-2"
+          className={`w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3.5 rounded-xl shadow-md transition disabled:opacity-50 flex items-center justify-center space-x-2 ${language === 'te' ? 'font-telugu' : ''}`}
         >
           <ScanSearch className="w-5 h-5" />
-          <span>{loading ? 'Analyzing Leaf Image...' : 'Analyze Disease Symptoms'}</span>
+          <span>{loading ? t('analyzingBtn') : t('analyzeBtn')}</span>
         </button>
       </div>
 
@@ -90,29 +90,31 @@ export const DiseaseDetectionPage: React.FC = () => {
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-md space-y-6">
           <div className="flex items-center justify-between border-b pb-4">
             <div>
-              <span className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Target Crop: {result.crop}</span>
-              <h3 className="text-2xl font-extrabold text-slate-800">
-                {result.possible_disease} {result.telugu_name ? `(${result.telugu_name})` : ''}
+              <span className={`text-xs text-slate-500 uppercase tracking-wider font-semibold ${language === 'te' ? 'font-telugu' : ''}`}>
+                {t('targetCrop')}: {language === 'te' && result.telugu_name ? result.telugu_name : result.crop}
+              </span>
+              <h3 className={`text-2xl font-extrabold text-slate-800 ${language === 'te' ? 'font-telugu' : ''}`}>
+                {language === 'te' && result.telugu_name ? result.telugu_name : result.possible_disease}
               </h3>
             </div>
             <span className="bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-full text-sm">
-              Confidence: {Math.round(result.confidence * 100)}%
+              {Math.round(result.confidence * 100)}%
             </span>
           </div>
 
-          {/* Safety Warning Banner */}
-          <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl text-red-900 text-xs sm:text-sm space-y-1">
+          {/* Safety Warning */}
+          <div className={`bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl text-red-900 text-xs sm:text-sm space-y-1 ${language === 'te' ? 'font-telugu' : ''}`}>
             <div className="flex items-center space-x-2 font-bold text-red-800">
               <ShieldAlert className="w-4 h-4 flex-shrink-0" />
-              <span>Safety Disclaimer & Advisory</span>
+              <span>{language === 'te' ? 'అధికారిక భద్రతా సూచన' : 'Official Advisory'}</span>
             </div>
             <p>{result.warning}</p>
           </div>
 
           {/* Symptoms */}
           <div className="space-y-2">
-            <h4 className="font-bold text-slate-800 text-sm">Observed Symptoms:</h4>
-            <ul className="space-y-1.5 text-xs text-slate-700">
+            <h4 className={`font-bold text-slate-800 text-sm ${language === 'te' ? 'font-telugu' : ''}`}>{t('observedSymptoms')}</h4>
+            <ul className={`space-y-1.5 text-xs text-slate-700 ${language === 'te' ? 'font-telugu' : ''}`}>
               {result.symptoms.map((sym, idx) => (
                 <li key={idx} className="flex items-start space-x-2 bg-slate-50 p-2.5 rounded-lg border">
                   <span className="text-amber-600 font-bold">▪</span>
@@ -124,8 +126,8 @@ export const DiseaseDetectionPage: React.FC = () => {
 
           {/* Management */}
           <div className="space-y-2">
-            <h4 className="font-bold text-slate-800 text-sm">Management & Cultural Practices:</h4>
-            <ul className="space-y-1.5 text-xs text-slate-700">
+            <h4 className={`font-bold text-slate-800 text-sm ${language === 'te' ? 'font-telugu' : ''}`}>{t('managementPractices')}</h4>
+            <ul className={`space-y-1.5 text-xs text-slate-700 ${language === 'te' ? 'font-telugu' : ''}`}>
               {result.management.map((mgt, idx) => (
                 <li key={idx} className="flex items-start space-x-2 bg-emerald-50/60 p-2.5 rounded-lg border border-emerald-100">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />

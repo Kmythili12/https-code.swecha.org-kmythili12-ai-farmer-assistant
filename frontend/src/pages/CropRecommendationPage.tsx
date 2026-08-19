@@ -24,6 +24,17 @@ export const CropRecommendationPage: React.FC = () => {
     }
   };
 
+  // Helper translations for scoring reasons in Telugu
+  const translateReasonToTelugu = (reason: string) => {
+    if (reason.includes("Highly compatible with")) return "ఎంచుకున్న నేల రకానికి అత్యంత అనుకూలమైన పంట.";
+    if (reason.includes("Ideal for the")) return "ఎంచుకున్న సాగు కాలానికి సమర్థవంతమైన పంట.";
+    if (reason.includes("Sufficient water available")) return "పంట నీటి అవసరాలకు సరిపడా నీటి సౌకర్యం లభ్యత.";
+    if (reason.includes("Matches medium irrigation")) return "మధ్యస్థ నీటి పారుదల సౌకర్యానికి సరిపోతుంది.";
+    if (reason.includes("Drought-tolerant")) return "తక్కువ నీటి లభ్యతలో కూడా తట్టుకోగల వర్షాధార పంట.";
+    if (reason.includes("Tolerant to selected soil")) return "సమతుల్య ఎరువుల వాడకంతో ఈ నేలలో పెంచవచ్చు.";
+    return reason;
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Page Title */}
@@ -32,60 +43,68 @@ export const CropRecommendationPage: React.FC = () => {
           <Sprout className="w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-800">
-            {language === 'te' ? 'పంట సిఫార్సు వ్యవస్థ' : 'Crop Recommendation Engine'}
+          <h2 className={`text-xl font-bold text-slate-800 ${language === 'te' ? 'font-telugu' : ''}`}>
+            {t('cropRecTitle')}
           </h2>
-          <p className="text-xs text-slate-500">
-            Transparent Rule-Based Agronomical Matching for Soil, Season & Water Availability
+          <p className={`text-xs text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
+            {t('cropRecSub')}
           </p>
         </div>
       </div>
 
-      {/* Input Form Card */}
+      {/* Form Input Card */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-        <h3 className="font-bold text-slate-800 text-base">Select Farm Soil & Environmental Conditions</h3>
+        <h3 className={`font-bold text-slate-800 text-base ${language === 'te' ? 'font-telugu' : ''}`}>
+          {t('selectSoil')}
+        </h3>
         
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Soil Type */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">Soil Type (నేల రకం)</label>
+            <label className={`block text-xs font-semibold text-slate-600 mb-2 ${language === 'te' ? 'font-telugu' : ''}`}>
+              {t('soilTypeLabel')}
+            </label>
             <select
               value={soilType}
               onChange={(e) => setSoilType(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500"
+              className={`w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 ${language === 'te' ? 'font-telugu' : ''}`}
             >
-              <option value="red">Red Soil (ఎర్ర నేలలు)</option>
-              <option value="black">Black Cotton Soil (నల్లరేగడి నేలలు)</option>
-              <option value="clay">Clay Loam (మట్టి నేలలు)</option>
-              <option value="sandy">Sandy Loam (ఇసుక నేలలు)</option>
+              <option value="red">{language === 'te' ? 'ఎర్ర నేలలు' : 'Red Soil (ఎర్ర నేలలు)'}</option>
+              <option value="black">{language === 'te' ? 'నల్లరేగడి నేలలు' : 'Black Cotton Soil (నల్లరేగడి నేలలు)'}</option>
+              <option value="clay">{language === 'te' ? 'మట్టి / బంకమన్ను నేలలు' : 'Clay Loam (మట్టి నేలలు)'}</option>
+              <option value="sandy">{language === 'te' ? 'ఇసుక నేలలు' : 'Sandy Loam (ఇసుక నేలలు)'}</option>
             </select>
           </div>
 
           {/* Season */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">Season (పంట కాలం)</label>
+            <label className={`block text-xs font-semibold text-slate-600 mb-2 ${language === 'te' ? 'font-telugu' : ''}`}>
+              {t('seasonLabel')}
+            </label>
             <select
               value={season}
               onChange={(e) => setSeason(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500"
+              className={`w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 ${language === 'te' ? 'font-telugu' : ''}`}
             >
-              <option value="kharif">Kharif / Monsoon (జూన్ - అక్టోబర్)</option>
-              <option value="rabi">Rabi / Winter (నవంబర్ - మార్చి)</option>
-              <option value="summer">Summer / Zaid (మార్చి - మే)</option>
+              <option value="kharif">{language === 'te' ? 'ఖరీఫ్ (వర్షాకాలం: జూన్ - అక్టోబర్)' : 'Kharif / Monsoon (June-Oct)'}</option>
+              <option value="rabi">{language === 'te' ? 'రబీ (చలికాలం: నవంబర్ - మార్చి)' : 'Rabi / Winter (Nov-March)'}</option>
+              <option value="summer">{language === 'te' ? 'వేసవి కాలం (మార్చి - మే)' : 'Summer / Zaid (March-May)'}</option>
             </select>
           </div>
 
           {/* Water Availability */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">Water Availability (నీటి సౌకర్యం)</label>
+            <label className={`block text-xs font-semibold text-slate-600 mb-2 ${language === 'te' ? 'font-telugu' : ''}`}>
+              {t('waterLabel')}
+            </label>
             <select
               value={waterAvailability}
               onChange={(e) => setWaterAvailability(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500"
+              className={`w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 ${language === 'te' ? 'font-telugu' : ''}`}
             >
-              <option value="high">High Irrigation (కాలువ / వర్షపాతం)</option>
-              <option value="medium">Medium (బోరు బావి / బావి)</option>
-              <option value="low">Low / Rainfed (వర్షాధార సాగు)</option>
+              <option value="high">{language === 'te' ? 'అధిక నీటి సౌకర్యం (కాలువ / వర్షపాతం)' : 'High Irrigation'}</option>
+              <option value="medium">{language === 'te' ? 'మధ్యస్థ నీటి సౌకర్యం (బోరు / బావి)' : 'Medium Irrigation'}</option>
+              <option value="low">{language === 'te' ? 'తక్కువ / వర్షాధార సాగు' : 'Low / Rainfed'}</option>
             </select>
           </div>
         </div>
@@ -93,18 +112,18 @@ export const CropRecommendationPage: React.FC = () => {
         <button
           onClick={handleCalculate}
           disabled={loading}
-          className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center space-x-2"
+          className={`w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center space-x-2 ${language === 'te' ? 'font-telugu' : ''}`}
         >
           <Sprout className="w-5 h-5" />
-          <span>{loading ? 'Evaluating Rules...' : 'Get Ranked Crop Recommendations'}</span>
+          <span>{loading ? t('evaluating') : t('btnEvaluate')}</span>
         </button>
       </div>
 
-      {/* Results Section */}
+      {/* Results */}
       {result && (
         <div className="space-y-6">
-          <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-200 text-sm text-emerald-900 font-medium">
-            💡 {result.summary_advice}
+          <div className={`bg-emerald-50 p-4 rounded-xl border border-emerald-200 text-sm text-emerald-900 font-medium ${language === 'te' ? 'font-telugu' : ''}`}>
+            💡 {language === 'te' ? 'ఎంచుకున్న సమాచారం ఆధారంగా సిఫార్సు చేయబడిన పంటలు:' : result.summary_advice}
           </div>
 
           <div className="space-y-4">
@@ -119,37 +138,37 @@ export const CropRecommendationPage: React.FC = () => {
                       #{idx + 1}
                     </div>
                     <div>
-                      <h4 className="text-lg font-bold text-slate-800">
-                        {item.crop_name} {item.telugu_name ? `(${item.telugu_name})` : ''}
+                      <h4 className={`text-lg font-bold text-slate-800 ${language === 'te' ? 'font-telugu' : ''}`}>
+                        {language === 'te' && item.telugu_name ? item.telugu_name : item.crop_name}
                       </h4>
-                      <span className="text-xs text-slate-500">
-                        Water Demand: <strong>{item.water_requirement}</strong> | Seasons: {item.ideal_season}
+                      <span className={`text-xs text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
+                        {t('waterDemand')}: <strong>{item.water_requirement}</strong> | {t('seasonLabel')}: {item.ideal_season}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center space-x-1.5 bg-emerald-100 text-emerald-800 font-extrabold px-3 py-1.5 rounded-xl text-sm">
                     <Award className="w-4 h-4 text-emerald-600" />
-                    <span>Match Score: {item.score}/100</span>
+                    <span>{t('matchScore')}: {item.score}/100</span>
                   </div>
                 </div>
 
-                {/* Reasons List */}
-                <div className="bg-slate-50 p-3 rounded-xl space-y-1 text-xs text-slate-700">
-                  <span className="font-semibold text-slate-900 block mb-1">Scoring Reasons:</span>
+                {/* Scoring Reasons */}
+                <div className={`bg-slate-50 p-3 rounded-xl space-y-1 text-xs text-slate-700 ${language === 'te' ? 'font-telugu' : ''}`}>
+                  <span className="font-semibold text-slate-900 block mb-1">{t('scoringReasons')}</span>
                   {item.reasons.map((r, i) => (
                     <div key={i} className="flex items-start space-x-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 flex-shrink-0" />
-                      <span>{r}</span>
+                      <span>{language === 'te' ? translateReasonToTelugu(r) : r}</span>
                     </div>
                   ))}
                 </div>
 
-                {/* Precautions */}
+                {/* Precaution */}
                 {item.precautions && (
-                  <div className="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200/80 flex items-start space-x-1.5">
+                  <div className={`text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200/80 flex items-start space-x-1.5 ${language === 'te' ? 'font-telugu' : ''}`}>
                     <ShieldAlert className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                    <span><strong>Precaution:</strong> {item.precautions}</span>
+                    <span><strong>{t('precautionLabel')}</strong> {item.precautions}</span>
                   </div>
                 )}
               </div>
