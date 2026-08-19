@@ -15,4 +15,4 @@ def test_disease_detection():
     assert "crop" in data
     assert "possible_disease" in data
     assert "warning" in data
-    assert "POSSIBLE" in data["warning"] or "preliminary" in data["warning"].lower()
+    assert "OFFICIAL ADVISORY" in data["warning"] or "preliminary" in data["warning"].lower()
