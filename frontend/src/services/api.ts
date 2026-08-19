@@ -60,6 +60,17 @@ export const apiService = {
     return res.data;
   },
 
+  // Voice STT
+  sendSpeechAudio: async (audioBlob: Blob, language: string = 'en'): Promise<{ text: string; language: string }> => {
+    const formData = new FormData();
+    formData.append('file', audioBlob, 'speech.wav');
+    formData.append('language', language);
+    const res = await client.post('/voice/stt', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+
   // Government Schemes
   getSchemes: async (search?: string, category?: string): Promise<GovernmentScheme[]> => {
     const res = await client.get('/schemes', { params: { search, category } });

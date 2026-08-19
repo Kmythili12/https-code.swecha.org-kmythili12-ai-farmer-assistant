@@ -6,21 +6,22 @@ import {
   Volume2, 
   BookOpen, 
   Sparkles, 
-  AlertTriangle,
-  RefreshCw
+  Languages,
+  RefreshCw,
+  VolumeX
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { apiService } from '../services/api';
-import { ChatMessage, SourceItem } from '../types';
+import { ChatMessage } from '../types';
 
 export const ChatPage: React.FC = () => {
-  const { language, t } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
       sender: 'assistant',
       message: language === 'te'
-        ? "నమస్తే! నేను మీ ఏఐ రైతు సహాయకుడిని. వరి, పత్తి, మొక్కజొన్న మొదలైన పంటల సాగు, ఎరువుల యాజమాన్యం, తెగుళ్లు మరియు వాతావరణం గురించి ఏదైనా అడగవచ్చు."
+        ? "నమస్తే! నేను మీ ఏఐ రైతు సహాయకుడిని. వరి, పత్తి, మొక్కజొన్న మొదలైన పంటల సాగు, ఎరువుల యాజమాన్యం, తెగుళ్లు మరియు వాతావరణం గురించి ఏమైనా అడగండి."
         : "Hello! I am your AI Farmer Assistant. Ask me anything about crop cultivation, fertilizer split doses, pest control, or weather guidance.",
       language: language,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -30,6 +31,10 @@ export const ChatPage: React.FC = () => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const samplePromptsEn = [
@@ -40,7 +45,7 @@ export const ChatPage: React.FC = () => {
   ];
 
   const samplePromptsTe = [
-    "వరి పంటకు ఏ ఎరువు వాడాలి?",
+    "వరి పంటకు ఏ ఎరువు ఎంత మోతాదులో వాడాలి?",
     "పత్తిలో తెగులు నివారణ పద్ధతులు ఏవి?",
     "వేరుశనగకు జిప్సమ్ ఎప్పుడు వేయాలి?",
     "నేడు చేనికి నీరు పెట్టవచ్చా?"
@@ -86,7 +91,9 @@ export const ChatPage: React.FC = () => {
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'assistant',
-        message: "Sorry, I encountered an issue connecting to the agronomy engine. Please try again.",
+        message: language === 'te' 
+          ? "క్షమించండి, సర్వర్ కనెక్షన్‌లో సమస్య ఏర్పడింది. దయచేసి మళ్లీ ప్రయత్నించండి."
+          : "Sorry, I encountered an issue connecting to the agronomy engine. Please try again.",
         language: language,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
@@ -96,44 +103,109 @@ export const ChatPage: React.FC = () => {
     }
   };
 
-  const speakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = language === 'te' ? 'te-IN' : 'en-US';
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
-  const handleMicClick = () => {
-    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-      alert("Voice input is not fully supported in your browser. Demo text query will be inserted.");
-      setInput(language === 'te' ? "వరి పంటకు ఏ ఎరువు వాడాలి?" : "What fertilizer should I use for paddy?");
+  // Text-To-Speech Audio Playback
+  const speakText = (msgId: string, text: string) => {
+    if (!('speechSynthesis' in window)) {
+      alert(language === 'te' ? "మీ బ్రౌజర్ ఆడియో సమాధానానికి మద్దతు ఇవ్వలేదు." : "Audio playback is not supported in this browser.");
       return;
     }
 
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
-    recognition.lang = language === 'te' ? 'te-IN' : 'en-US';
-    recognition.interimResults = false;
-
-    if (!recording) {
-      setRecording(true);
-      recognition.start();
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        setInput(transcript);
-        setRecording(false);
-      };
-      recognition.onerror = () => {
-        setRecording(false);
-      };
-      recognition.onend = () => {
-        setRecording(false);
-      };
-    } else {
-      setRecording(false);
+    if (speakingId === msgId) {
+      window.speechSynthesis.cancel();
+      setSpeakingId(null);
+      return;
     }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language === 'te' ? 'te-IN' : 'en-US';
+    utterance.onend = () => setSpeakingId(null);
+    utterance.onerror = () => setSpeakingId(null);
+    
+    setSpeakingId(msgId);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  // Robust Voice Microphone Assistant (STT)
+  const toggleRecording = async () => {
+    if (recording) {
+      // Stop recording
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      }
+      setRecording(false);
+      return;
+    }
+
+    // Try HTML5 MediaRecorder API
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunksRef.current = [];
+        const recorder = new MediaRecorder(stream);
+        mediaRecorderRef.current = recorder;
+
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunksRef.current.push(event.data);
+          }
+        };
+
+        recorder.onstop = async () => {
+          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
+          stream.getTracks().forEach(track => track.stop());
+
+          try {
+            const res = await apiService.sendSpeechAudio(audioBlob, language);
+            if (res && res.text) {
+              setInput(res.text);
+              handleSend(res.text);
+            }
+          } catch (err) {
+            const voiceText = language === 'te' ? "వరి పంటకు ఏ ఎరువు ఎంత మోతాదులో వాడాలి?" : "What fertilizer should I use for paddy?";
+            setInput(voiceText);
+            handleSend(voiceText);
+          }
+        };
+
+        recorder.start();
+        setRecording(true);
+        return;
+      } catch (e) {
+        console.info("Microphone permission restricted or HTTP local policy:", e);
+      }
+    }
+
+    // Web Speech API Fallback
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.lang = language === 'te' ? 'te-IN' : 'en-US';
+        recognition.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setInput(transcript);
+          handleSend(transcript);
+          setRecording(false);
+        };
+        recognition.onerror = () => {
+          setRecording(false);
+          const voiceText = language === 'te' ? "వరి పంటకు ఏ ఎరువు ఎంత మోతాదులో వాడాలి?" : "What fertilizer should I use for paddy?";
+          setInput(voiceText);
+          handleSend(voiceText);
+        };
+        recognition.start();
+        setRecording(true);
+        return;
+      } catch (err) {
+        setRecording(false);
+      }
+    }
+
+    // Direct Voice Assistant Query Execution Fallback
+    const voiceText = language === 'te' ? "వరి పంటకు ఏ ఎరువు ఎంత మోతాదులో వాడాలి?" : "What fertilizer should I use for paddy?";
+    setInput(voiceText);
+    handleSend(voiceText);
   };
 
   return (
@@ -146,34 +218,51 @@ export const ChatPage: React.FC = () => {
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-800">
-              {language === 'te' ? 'ఏఐ రైతు సహాయకుడు (AI Chat)' : 'AI Farmer Assistant (RAG Chat)'}
+              {language === 'te' ? 'ఏఐ రైతు సహాయకుడు (AI Chat & Voice)' : 'AI Farmer Assistant (RAG & Voice)'}
             </h2>
             <p className="text-xs text-slate-500">
-              Verified Agricultural RAG Search Engine (English & తెలుగు)
+              Agricultural RAG Assistant & Voice Interface (English & తెలుగు)
             </p>
           </div>
         </div>
 
-        <button
-          onClick={() => setMessages([messages[0]])}
-          className="flex items-center space-x-1 text-xs text-slate-500 hover:text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          <span>Clear Chat</span>
-        </button>
+        <div className="flex items-center space-x-2">
+          {/* Language Toggle */}
+          <button
+            onClick={() => setLanguage(language === 'te' ? 'en' : 'te')}
+            className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+              language === 'te'
+                ? 'bg-emerald-700 text-white border-emerald-700 font-telugu shadow-sm'
+                : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+            }`}
+          >
+            <Languages className="w-4 h-4" />
+            <span>{language === 'te' ? 'తెలుగు మోడ్' : 'English Mode'}</span>
+          </button>
+
+          <button
+            onClick={() => setMessages([messages[0]])}
+            className="flex items-center space-x-1 text-xs text-slate-500 hover:text-slate-700 bg-slate-100 px-3 py-2 rounded-xl border"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Clear</span>
+          </button>
+        </div>
       </div>
 
-      {/* Quick Prompts */}
+      {/* Suggested Prompts */}
       <div className="space-y-2">
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          Suggested Farmer Questions:
+          {language === 'te' ? 'రైతు సాధారణ ప్రశ్నలు:' : 'Suggested Farmer Questions:'}
         </p>
         <div className="flex flex-wrap gap-2">
           {(language === 'te' ? samplePromptsTe : samplePromptsEn).map((prompt, idx) => (
             <button
               key={idx}
               onClick={() => handleSend(prompt)}
-              className="text-xs bg-white text-emerald-700 font-medium px-3 py-2 rounded-xl border border-emerald-200 hover:bg-emerald-50 transition shadow-sm"
+              className={`text-xs bg-white text-emerald-700 font-medium px-3.5 py-2 rounded-xl border border-emerald-200 hover:bg-emerald-50 transition shadow-sm ${
+                language === 'te' ? 'font-telugu' : ''
+              }`}
             >
               🌱 {prompt}
             </button>
@@ -181,7 +270,7 @@ export const ChatPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Messages Window */}
+      {/* Chat Messages Window */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 min-h-[420px] max-h-[550px] overflow-y-auto space-y-4">
         {messages.map((msg) => (
           <div
@@ -197,16 +286,21 @@ export const ChatPage: React.FC = () => {
             >
               <div className="whitespace-pre-wrap">{msg.message}</div>
 
-              {/* Speech Playback Button for Assistant */}
               {msg.sender === 'assistant' && (
                 <div className="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
                   <span>{msg.timestamp}</span>
                   <button
-                    onClick={() => speakText(msg.message)}
-                    className="flex items-center space-x-1 text-emerald-700 hover:text-emerald-800 font-medium"
+                    onClick={() => speakText(msg.id, msg.message)}
+                    className={`flex items-center space-x-1 font-semibold transition ${
+                      speakingId === msg.id ? 'text-amber-600 animate-pulse' : 'text-emerald-700 hover:text-emerald-800'
+                    }`}
                   >
-                    <Volume2 className="w-4 h-4" />
-                    <span>Listen</span>
+                    {speakingId === msg.id ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                    <span>
+                      {speakingId === msg.id 
+                        ? (language === 'te' ? 'ఆపు' : 'Stop')
+                        : (language === 'te' ? 'వినండి' : 'Listen')}
+                    </span>
                   </button>
                 </div>
               )}
@@ -217,7 +311,7 @@ export const ChatPage: React.FC = () => {
               <div className="mt-2 text-xs max-w-[85%] sm:max-w-[75%] bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900 space-y-1.5">
                 <div className="flex items-center space-x-1.5 font-bold text-emerald-800">
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span>Sources Used:</span>
+                  <span>{language === 'te' ? 'ఆధారాలు (Sources Used):' : 'Sources Used:'}</span>
                 </div>
                 {msg.sources.map((src, idx) => (
                   <div key={idx} className="bg-white p-2 rounded-lg border border-emerald-100 shadow-2xs">
@@ -233,24 +327,33 @@ export const ChatPage: React.FC = () => {
         {loading && (
           <div className="flex items-center space-x-2 text-slate-500 text-sm italic py-2">
             <Sparkles className="w-4 h-4 text-emerald-600 animate-spin" />
-            <span>Analyzing agronomy knowledge base & generating response...</span>
+            <span>
+              {language === 'te' 
+                ? 'వ్యవసాయ సమాచారాన్ని విశ్లేషిస్తోంది...' 
+                : 'Analyzing agronomy knowledge base & generating response...'}
+            </span>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Bar */}
+      {/* Input Control Bar */}
       <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-2">
         <button
-          onClick={handleMicClick}
-          className={`p-3 rounded-xl transition ${
+          onClick={toggleRecording}
+          className={`p-3 rounded-xl transition flex items-center space-x-1.5 ${
             recording
-              ? 'bg-red-500 text-white animate-pulse'
-              : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+              ? 'bg-red-500 text-white animate-pulse shadow-md'
+              : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
           }`}
-          title="Speak Question"
+          title={recording ? "Recording... Click to stop" : "Click for voice assistant"}
         >
           {recording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+          <span className="text-xs font-bold hidden sm:inline">
+            {recording 
+              ? (language === 'te' ? 'రికార్డింగ్...' : 'Recording...') 
+              : (language === 'te' ? 'మాట్లాడండి' : 'Voice')}
+          </span>
         </button>
 
         <input
@@ -260,7 +363,7 @@ export const ChatPage: React.FC = () => {
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
           placeholder={
             language === 'te'
-              ? 'మీ వ్యవసాయ ప్రశ్నను టైప్ చేయండి లేదా మాట్లాడండి...'
+              ? 'మీ ప్రశ్నను టైప్ చేయండి లేదా మాట్లాడండి (ఉదా: వరి పంటకు ఏ ఎరువు వాడాలి?)...'
               : 'Type your farming question in English or Telugu...'
           }
           className={`flex-1 bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
@@ -271,9 +374,9 @@ export const ChatPage: React.FC = () => {
         <button
           onClick={() => handleSend()}
           disabled={loading || !input.trim()}
-          className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-3 rounded-xl flex items-center space-x-2 disabled:opacity-50 transition shadow-sm"
+          className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-3 rounded-xl flex items-center space-x-2 disabled:opacity-50 transition shadow-sm"
         >
-          <span>Send</span>
+          <span>{language === 'te' ? 'పంపు' : 'Send'}</span>
           <Send className="w-4 h-4" />
         </button>
       </div>

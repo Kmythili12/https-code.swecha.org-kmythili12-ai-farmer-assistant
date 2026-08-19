@@ -15,15 +15,15 @@ async def chat_endpoint(req: ChatRequest):
 
     if not SafetyValidator.is_safe_query(req.message):
         return ChatResponse(
-            answer="Warning: Your message contains safety-restricted chemical terms. Please consult an authorized Agriculture Extension Officer.",
+            answer="హెచ్చరిక: మీ సందేశంలో కొన్ని ప్రమాదకరమైన రసాయనాలు ఉన్నాయి. దయచేసి మండల వ్యవసాయ అధికారిని సంప్రదించండి." if req.language == "te" else "Warning: Your message contains safety-restricted chemical terms. Please consult an authorized Agriculture Extension Officer.",
             language=req.language,
             sources=[],
             is_demo=True
         )
 
-    # Detect language (fallback to request language)
+    # Detect language (force Telugu if requested language is 'te' or Telugu keywords are present)
     lang = req.language.lower()
-    if "వరి" in req.message or "ఎరువు" in req.message or "పంట" in req.message:
+    if lang == "te" or any(w in req.message for w in ["వరి", "ఎరువు", "పంట", "తెగులు", "నీరు", "వేరుశనగ", "పత్తి", "మొక్కజొన్న", "చేనికి"]):
         lang = "te"
 
     # Farmer profile customization
@@ -37,7 +37,7 @@ async def chat_endpoint(req: ChatRequest):
     system_template = SYSTEM_PROMPT_TE if lang == "te" else SYSTEM_PROMPT_EN
     system_prompt = system_template.format(
         farmer_profile=prof_str,
-        context=context_str if context_str else "No additional documents retrieved.",
+        context=context_str if context_str else "లభ్యమైన సమాచారం లేదు." if lang == "te" else "No additional documents retrieved.",
         question=req.message
     )
 
