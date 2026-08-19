@@ -1,0 +1,108 @@
+import React, { useEffect, useState } from 'react';
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, AlertCircle } from 'lucide-react';
+import { apiService } from '../services/api';
+import { MarketPrice } from '../types';
+import { useLanguage } from '../context/LanguageContext';
+
+export const MarketPricesPage: React.FC = () => {
+  const { language } = useLanguage();
+  const [prices, setPrices] = useState<MarketPrice[]>([]);
+  const [cropFilter, setCropFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    apiService.getMarketPrices(cropFilter)
+      .then(setPrices)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, [cropFilter]);
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8">
+      {/* Title */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
+            <TrendingUp className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-800">
+              {language === 'te' ? 'పంట మార్కెట్ మద్దతు ధరలు' : 'Agricultural Market Mandi Rates'}
+            </h2>
+            <p className="text-xs text-slate-500">
+              Daily Modal Commodity Rates across Telangana & Andhra Pradesh Mandis
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-1.5 bg-amber-50 text-amber-800 text-xs font-semibold px-3 py-1.5 rounded-full border border-amber-200">
+          <AlertCircle className="w-3.5 h-3.5" />
+          <span>Demo Market Data</span>
+        </div>
+      </div>
+
+      {/* Filter */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+        <label className="text-xs font-semibold text-slate-600">Filter Crop:</label>
+        <select
+          value={cropFilter}
+          onChange={(e) => setCropFilter(e.target.value)}
+          className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500"
+        >
+          <option value="">All Crops</option>
+          <option value="Paddy">Paddy / Rice (వరి)</option>
+          <option value="Cotton">Cotton (పత్తి)</option>
+          <option value="Chilli">Chilli (మిరప)</option>
+          <option value="Groundnut">Groundnut (వేరుశనగ)</option>
+          <option value="Maize">Maize (మొక్కజొన్న)</option>
+          <option value="Tomato">Tomato (టమాటా)</option>
+        </select>
+      </div>
+
+      {/* Prices Grid / Table */}
+      {loading ? (
+        <div className="text-center py-8 text-slate-500">Loading market mandi prices...</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {prices.map((item) => (
+            <div key={item.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="font-extrabold text-lg text-slate-800">
+                    {item.crop} {item.telugu_crop ? `(${item.telugu_crop})` : ''}
+                  </h3>
+                  <span className="text-xs text-slate-500">
+                    {item.market}, {item.district} ({item.state})
+                  </span>
+                </div>
+
+                <div className={`p-2 rounded-xl flex items-center ${
+                  item.trend === 'up' ? 'bg-emerald-100 text-emerald-700' :
+                  item.trend === 'down' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'
+                }`}>
+                  {item.trend === 'up' && <ArrowUpRight className="w-5 h-5" />}
+                  {item.trend === 'down' && <ArrowDownRight className="w-5 h-5" />}
+                  {item.trend === 'stable' && <Minus className="w-5 h-5" />}
+                </div>
+              </div>
+
+              <div className="bg-slate-50 p-3 rounded-xl flex items-center justify-between">
+                <div>
+                  <span className="text-xs text-slate-500 block">Modal Rate</span>
+                  <span className="text-2xl font-black text-emerald-700">₹{item.modal_price.toLocaleString()}</span>
+                  <span className="text-[10px] text-slate-500 block">/ {item.unit}</span>
+                </div>
+                <div className="text-right text-xs text-slate-500 space-y-0.5">
+                  <div>Min: ₹{item.min_price}</div>
+                  <div>Max: ₹{item.max_price}</div>
+                  <div className="text-[10px] text-slate-400">Date: {item.date}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

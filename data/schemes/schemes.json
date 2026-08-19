@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pm-kisan",
+    "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+    "telugu_name": "పీఎం కిసాన్ సమ్మాన్ నిధి",
+    "category": "Direct Income Support",
+    "description": "Financial benefit of ₹6,000 per year provided in three equal installments of ₹2,000 to eligible farmer families across India.",
+    "eligibility": "Small and marginal farmers owning cultivable landholding up to 2 hectares (and expanded landholding criteria per state rules). Institutional landholders and high-income taxpayers excluded.",
+    "benefits": "Direct Bank Transfer (DBT) of ₹6,000 annually.",
+    "required_documents": "Aadhaar Card, Land ownership documents (Passbook/Pahani), Bank Account Details, Mobile Number.",
+    "application_process": "Apply via official PM-KISAN portal or visit nearest Common Service Center (CSC) / District Agriculture Office.",
+    "official_url": "https://pmkisan.gov.in/"
+  },
+  {
+    "id": "rythu-bandhu",
+    "name": "Rythu Bandhu Scheme (Telangana)",
+    "telugu_name": "రైతు బంధు పథకం",
+    "category": "State Crop Investment Support",
+    "description": "Agriculture investment support scheme for farmers in Telangana to support purchase of seeds, fertilizers, and field preparation.",
+    "eligibility": "Pattadar landowning farmers in Telangana state.",
+    "benefits": "₹5,000 per acre per season (Kharif and Rabi).",
+    "required_documents": "Pattadar Passbook, Aadhaar card, Bank account details linked with Aadhaar.",
+    "application_process": "Automated disbursement based on Revenue & Pattadar records managed by Agriculture Extension Officers (AEOs).",
+    "official_url": "https://rythubandhu.telangana.gov.in/"
+  },
+  {
+    "id": "pmfby",
+    "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "telugu_name": "ప్రధాన్ మంత్రి ఫసల్ భీమా యోజన",
+    "category": "Crop Insurance",
+    "description": "Comprehensive insurance coverage against crop failure due to non-preventable natural risks (drought, flood, pests).",
+    "eligibility": "All farmers including sharecroppers and tenant farmers growing notified crops in notified areas.",
+    "benefits": "Maximum premium rate payable by farmer is 2% for Kharif crops, 1.5% for Rabi crops, and 5% for Annual Commercial/Horticultural crops.",
+    "required_documents": "Land record document, Sowing certificate / Crop declaration, Bank Passbook, Aadhaar.",
+    "application_process": "Apply through PMFBY portal, bank branches, or CSC centers before specified cut-off dates.",
+    "official_url": "https://pmfby.gov.in/"
+  },
+  {
+    "id": "soil-health-card",
+    "name": "Soil Health Card Scheme",
+    "telugu_name": "సాయిల్ హెల్త్ కార్డ్ పధకం (నేల ఆరోగ్య కార్డు)",
+    "category": "Soil Testing & Fertilizer Guidance",
+    "description": "Provides crop-wise recommendations of nutrients and fertilizers required for individual farm soils.",
+    "eligibility": "All landholding farmers across India.",
+    "benefits": "Customized soil test report detailing N, P, K, micro-nutrients status and balanced fertilizer advice.",
+    "required_documents": "Land details, Farmer ID.",
+    "application_process": "Soil samples collected by Agriculture Department staff; cards distributed at local Rythu Bharosa / Krishi Vigyan Kendra centers.",
+    "official_url": "https://soilhealth.dac.gov.in/"
+  },
+  {
+    "id": "kisan-credit-card",
+    "name": "Kisan Credit Card (KCC)",
+    "telugu_name": "కిసాన్ క్రెడిట్ కార్డ్ (KCC)",
+    "category": "Agricultural Credit",
+    "description": "Provides timely access to short-term formal credit for crops, post-harvest expenses, and farm maintenance at low interest rates.",
+    "eligibility": "Individual farmers, joint borrowers, tenant farmers, self-help groups (SHGs).",
+    "benefits": "Credit limit based on crop area with interest subvention up to 3% for prompt repayment (effective interest ~4%).",
+    "required_documents": "Application form, Identity proof, Address proof, Land cultivation proof.",
+    "application_process": "Apply through any nationalized, commercial, or regional rural bank branch.",
+    "official_url": "https://www.pmkisan.gov.in/KCCApp.aspx"
+  }
+]

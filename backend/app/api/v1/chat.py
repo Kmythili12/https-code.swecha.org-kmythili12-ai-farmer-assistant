@@ -1,0 +1,61 @@
+from fastapi import APIRouter, HTTPException
+from app.schemas.domain import ChatRequest, ChatResponse
+from app.ai.prompts import SYSTEM_PROMPT_EN, SYSTEM_PROMPT_TE
+from app.ai.llm_provider import get_llm_provider
+from app.rag.rag_service import rag_service
+from app.utils.safety import SafetyValidator
+from app.services.profile_service import profile_service
+
+router = APIRouter()
+
+@router.post("/chat", response_model=ChatResponse)
+async def chat_endpoint(req: ChatRequest):
+    if not req.message or not req.message.strip():
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
+
+    if not SafetyValidator.is_safe_query(req.message):
+        return ChatResponse(
+            answer="Warning: Your message contains safety-restricted chemical terms. Please consult an authorized Agriculture Extension Officer.",
+            language=req.language,
+            sources=[],
+            is_demo=True
+        )
+
+    # Detect language (fallback to request language)
+    lang = req.language.lower()
+    if "వరి" in req.message or "ఎరువు" in req.message or "పంట" in req.message:
+        lang = "te"
+
+    # Farmer profile customization
+    profile = req.farmer_profile or profile_service.get_profile().model_dump()
+    prof_str = f"Soil: {profile.get('soil_type')}, Location: {profile.get('location')}, District: {profile.get('district')}, Crops: {profile.get('major_crops')}"
+
+    # RAG Retrieval
+    context_str, sources = rag_service.retrieve_relevant_context(req.message, top_k=2)
+
+    # Prompt Selection
+    system_template = SYSTEM_PROMPT_TE if lang == "te" else SYSTEM_PROMPT_EN
+    system_prompt = system_template.format(
+        farmer_profile=prof_str,
+        context=context_str if context_str else "No additional documents retrieved.",
+        question=req.message
+    )
+
+    # LLM Generation
+    llm = get_llm_provider()
+    raw_answer = await llm.generate_response(
+        prompt=req.message,
+        system_prompt=system_prompt,
+        language=lang
+    )
+
+    # Safety Refinement
+    final_answer = SafetyValidator.validate_and_refine_response(raw_answer, language=lang)
+
+    return ChatResponse(
+        answer=final_answer,
+        language=lang,
+        sources=sources,
+        session_id=req.session_id or "session_default",
+        is_demo=getattr(llm, "is_demo", True)
+    )

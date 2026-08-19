@@ -1,0 +1,26 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+*.db
+*.sqlite3
+
+# Virtual Environments
+backend/venv/
+.venv/
+env/
+venv/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment Variables
+.env
+!.env.example
+
+# IDE / System
+.DS_Store
+.vscode/
+.idea/

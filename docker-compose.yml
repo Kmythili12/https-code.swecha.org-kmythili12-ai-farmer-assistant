@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: ai_farmer_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: farmer
+      POSTGRES_PASSWORD: farmer123
+      POSTGRES_DB: farmer_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ai_farmer_backend
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://farmer:farmer123@postgres:5432/farmer_db
+      - LLM_PROVIDER=mock
+      - EMBEDDING_PROVIDER=mock
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ai_farmer_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

@@ -1,0 +1,209 @@
+[
+  {
+    "id": "paddy",
+    "crop_name": "Paddy / Rice",
+    "telugu_name": "వరి",
+    "category": "Cereal",
+    "soil_type": ["Clay", "Clay loam", "Silty clay"],
+    "seasons": ["Kharif", "Rabi"],
+    "water_requirement": "High",
+    "ideal_temperature": "20°C - 35°C",
+    "sowing_period": "June-July (Kharif), November-December (Rabi)",
+    "harvesting_period": "October-November (Kharif), March-April (Rabi)",
+    "fertilizer_guidelines": "NPK ratio 120:60:60 kg/ha. Apply Nitrogen in 3 split doses: 50% basal, 25% tillering, 25% panicle initiation.",
+    "irrigation_advice": "Maintain 2-5 cm standing water during tillering and flowering stages. Drain water 10 days before harvest.",
+    "common_diseases": [
+      {
+        "name": "Blast (Pyricularia oryzae)",
+        "symptoms": "Spindle-shaped spots with ash-colored centers on leaves.",
+        "prevention": "Use resistant varieties, avoid excess nitrogen, use certified seeds."
+      },
+      {
+        "name": "Bacterial Leaf Blight",
+        "symptoms": "Water-soaked lesions on leaf margins turning yellow to white.",
+        "prevention": "Ensure field drainage, field sanitation, balanced fertilizer application."
+      }
+    ],
+    "common_pests": ["Stem Borer", "Brown Plant Hopper (BPH)", "Gall Midge"],
+    "precautions": "Avoid over-irrigation during seed setting. Do not apply high doses of chemical pesticides without expert consultation.",
+    "summary": "Paddy requires heavy clay soils capable of retaining water. Proper nutrient split management and water management ensure high yield."
+  },
+  {
+    "id": "cotton",
+    "crop_name": "Cotton",
+    "telugu_name": "పత్తి",
+    "category": "Cash Crop / Fiber",
+    "soil_type": ["Black soil", "Deep red loam"],
+    "seasons": ["Kharif"],
+    "water_requirement": "Medium",
+    "ideal_temperature": "21°C - 32°C",
+    "sowing_period": "June - July",
+    "harvesting_period": "November - February",
+    "fertilizer_guidelines": "NPK ratio 120:60:60 kg/ha. Apply N and K in 3 split doses at 30, 60, and 90 days after sowing.",
+    "irrigation_advice": "Critical stages for irrigation are flowering and boll development. Avoid waterlogging in fields.",
+    "common_diseases": [
+      {
+        "name": "Cotton Wilt (Fusarium)",
+        "symptoms": "Yellowing and wilting of leaves from lower to upper stem.",
+        "prevention": "Crop rotation with maize/sorghum, seed treatment with Trichoderma."
+      }
+    ],
+    "common_pests": ["Pink Bollworm", "Whitefly", "Aphids", "Thrips"],
+    "precautions": "Install pheromone traps for Pink Bollworm monitoring. Avoid mixing random unverified pesticide cocktails.",
+    "summary": "Cotton thrives best in deep black soils with good drainage. Timely pest monitoring is key to maintaining quality bolls."
+  },
+  {
+    "id": "maize",
+    "crop_name": "Maize (Corn)",
+    "telugu_name": "మొక్కజొన్న",
+    "category": "Cereal",
+    "soil_type": ["Well-drained loam", "Silt loam", "Red loam"],
+    "seasons": ["Kharif", "Rabi", "Summer"],
+    "water_requirement": "Medium",
+    "ideal_temperature": "18°C - 27°C",
+    "sowing_period": "June-July (Kharif), October-November (Rabi)",
+    "harvesting_period": "September-October (Kharif), February-March (Rabi)",
+    "fertilizer_guidelines": "NPK ratio 120:60:40 kg/ha. Basal application of NPK followed by top dressing of N at knee-high and tasseling stage.",
+    "irrigation_advice": "Maintain soil moisture at tasseling and silking stages. Sensitive to waterlogging.",
+    "common_diseases": [
+      {
+        "name": "Turcicum Leaf Blight",
+        "symptoms": "Long elliptical tan lesions on leaves.",
+        "prevention": "Crop rotation, sanitation, balanced plant nutrition."
+      }
+    ],
+    "common_pests": ["Fall Armyworm (FAW)", "Stem Borer"],
+    "precautions": "Inspect central whorls early for Fall Armyworm egg masses and larvae.",
+    "summary": "Maize is a versatile crop requiring good drainage. Silking and cob formation stages need adequate moisture."
+  },
+  {
+    "id": "groundnut",
+    "crop_name": "Groundnut (Peanut)",
+    "telugu_name": "వేరుశనగ",
+    "category": "Oilseed / Legume",
+    "soil_type": ["Red sandy loam", "Well-drained loose loam"],
+    "seasons": ["Kharif", "Rabi"],
+    "water_requirement": "Low to Medium",
+    "ideal_temperature": "22°C - 30°C",
+    "sowing_period": "June-July (Kharif), November-December (Rabi)",
+    "harvesting_period": "October-November (Kharif), March-April (Rabi)",
+    "fertilizer_guidelines": "NPK ratio 20:40:50 kg/ha + Gypsum 400 kg/ha applied at flowering stage (45 DAS).",
+    "irrigation_advice": "Critical stages: flowering, pegging, pod development. Light frequent irrigation in sandy soils.",
+    "common_diseases": [
+      {
+        "name": "Tikka Leaf Spot (Cercospora)",
+        "symptoms": "Dark brown circular spots on leaves surrounded by yellow halo.",
+        "prevention": "Seed treatment, field sanitation, crop rotation."
+      }
+    ],
+    "common_pests": ["Red Hairy Caterpillar", "Leaf Miner", "Aphids"],
+    "precautions": "Gypsum application is essential for calcium needed during pod formation and oil content development.",
+    "summary": "Groundnut grows best in friable sandy loam soils. Gypsum supplementation ensures full pod filling."
+  },
+  {
+    "id": "tomato",
+    "crop_name": "Tomato",
+    "telugu_name": "టమాటా",
+    "category": "Vegetable",
+    "soil_type": ["Rich well-drained sandy loam", "Clay loam"],
+    "seasons": ["Kharif", "Rabi", "Summer"],
+    "water_requirement": "Medium",
+    "ideal_temperature": "18°C - 28°C",
+    "sowing_period": "June-July, October-November, January-February",
+    "harvesting_period": "Starts 60-70 days post transplanting",
+    "fertilizer_guidelines": "NPK ratio 100:60:60 kg/ha. Organic compost application during land preparation.",
+    "irrigation_advice": "Avoid overhead watering to prevent foliar fungal disease. Regular drip or furrow irrigation.",
+    "common_diseases": [
+      {
+        "name": "Early Blight / Late Blight",
+        "symptoms": "Concentric dark rings on mature leaves or water-soaked dark spots.",
+        "prevention": "Staking plants, removing lower infected leaves, drip irrigation."
+      },
+      {
+        "name": "Tomato Leaf Curl Virus",
+        "symptoms": "Stunted growth, upward curling and yellowing of leaves.",
+        "prevention": "Control vector whiteflies with sticky traps and reflective mulches."
+      }
+    ],
+    "common_pests": ["Fruit Borer", "Whitefly", "Spider Mites"],
+    "precautions": "Fruit borer monitoring and early staking improve market quality.",
+    "summary": "Tomatoes require high organic matter, staking support, and steady moisture for uniform fruit development."
+  },
+  {
+    "id": "chilli",
+    "crop_name": "Chilli / Red Pepper",
+    "telugu_name": "మిరప",
+    "category": "Spice / Vegetable",
+    "soil_type": ["Black soil", "Well-drained loamy soil"],
+    "seasons": ["Kharif", "Rabi"],
+    "water_requirement": "Medium",
+    "ideal_temperature": "20°C - 30°C",
+    "sowing_period": "July - August",
+    "harvesting_period": "November - March",
+    "fertilizer_guidelines": "NPK ratio 120:60:60 kg/ha. Apply Nitrogen and Potash in split doses post transplanting.",
+    "irrigation_advice": "Light irrigation at regular intervals. Avoid water accumulation near stem roots.",
+    "common_diseases": [
+      {
+        "name": "Chilli Leaf Curl & Murda complex",
+        "symptoms": "Curled, boat-shaped small leaves and stunted plant.",
+        "prevention": "Control thrips and mites early. Use neem oil spray as preventive measure."
+      },
+      {
+        "name": "Anthracnose / Fruit Rot",
+        "symptoms": "Circular sunken spots on ripe red chillies.",
+        "prevention": "Remove affected fruits, ensure good seed quality."
+      }
+    ],
+    "common_pests": ["Black Thrips", "Mites", "Fruit Borer"],
+    "precautions": "Monitor black thrips in flower buds early. Maintain strict sanitation.",
+    "summary": "Chilli cultivation benefits from well-drained soils and careful thrips/mite management during early bloom."
+  },
+  {
+    "id": "sugarcane",
+    "crop_name": "Sugarcane",
+    "telugu_name": "చెరకు",
+    "category": "Cash Crop",
+    "soil_type": ["Deep rich clay loam", "Heavy black soil"],
+    "seasons": ["Annual / Perennial"],
+    "water_requirement": "Very High",
+    "ideal_temperature": "25°C - 38°C",
+    "sowing_period": "January - March",
+    "harvesting_period": "10 - 12 months after planting",
+    "fertilizer_guidelines": "NPK ratio 250:75:75 kg/ha. Apply in split doses alongside earthing up.",
+    "irrigation_advice": "Heavy water requirement during formative phase (60-150 days). Drip system strongly recommended.",
+    "common_diseases": [
+      {
+        "name": "Red Rot (Colletotrichum falcatum)",
+        "symptoms": "Reddening of internal stem tissue with white spots across tissues.",
+        "prevention": "Use resistant setts, hot water treatment of setts, crop rotation."
+      }
+    ],
+    "common_pests": ["Early Shoot Borer", "Internode Borer", "Mealybug"],
+    "precautions": "Adopt trash mulching between rows to conserve moisture and suppress weeds.",
+    "summary": "Sugarcane is a long-duration high-water crop needing deep fertile soil and earthing-up operations."
+  },
+  {
+    "id": "pulses",
+    "crop_name": "Pulses (Red Gram / Black Gram / Green Gram)",
+    "telugu_name": "పప్పుధాన్యాలు (కందులు / మినుములు / పెసలు)",
+    "category": "Legume / Pulse",
+    "soil_type": ["Medium black soil", "Red loam", "Sandy clay"],
+    "seasons": ["Kharif", "Rabi"],
+    "water_requirement": "Low",
+    "ideal_temperature": "20°C - 32°C",
+    "sowing_period": "June-July (Kharif), October-November (Rabi)",
+    "harvesting_period": "September-October (short term), December-January (Red gram)",
+    "fertilizer_guidelines": "NPK ratio 20:50:0 kg/ha. Seed treatment with Rhizobium and PSB biofertilizer.",
+    "irrigation_advice": "Requires 1-2 protective irrigations at flowering and pod filling stage.",
+    "common_diseases": [
+      {
+        "name": "Wilt / Powdery Mildew",
+        "symptoms": "Wilting or white flour-like powder on leaf surfaces.",
+        "prevention": "Seed treatment with Trichoderma, avoid water logging."
+      }
+    ],
+    "common_pests": ["Pod Borer (Helicoverpa)", "Maruca Pod Borer"],
+    "precautions": "Rhizobium inoculation builds root nodules fixing atmospheric nitrogen naturally.",
+    "summary": "Pulses enrich soil nitrogen naturally, require minimal water, and serve as excellent intercrops."
+  }
+]
