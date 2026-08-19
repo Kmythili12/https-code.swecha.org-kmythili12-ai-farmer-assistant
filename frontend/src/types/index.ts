@@ -46,6 +46,7 @@ export interface CropRecommendationItem {
   water_requirement: string;
   ideal_season: string;
   precautions: string;
+  telugu_precautions?: string;
 }
 
 export interface CropRecommendationResponse {

@@ -168,7 +168,7 @@ export const CropRecommendationPage: React.FC = () => {
                 {item.precautions && (
                   <div className={`text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200/80 flex items-start space-x-1.5 ${language === 'te' ? 'font-telugu' : ''}`}>
                     <ShieldAlert className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                    <span><strong>{t('precautionLabel')}</strong> {item.precautions}</span>
+                    <span><strong>{t('precautionLabel')}</strong> {language === 'te' && item.telugu_precautions ? item.telugu_precautions : item.precautions}</span>
                   </div>
                 )}
               </div>

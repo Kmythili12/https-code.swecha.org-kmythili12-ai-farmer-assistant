@@ -26,6 +26,7 @@
     ],
     "common_pests": ["Stem Borer", "Brown Plant Hopper (BPH)", "Gall Midge"],
     "precautions": "Avoid over-irrigation during seed setting. Do not apply high doses of chemical pesticides without expert consultation.",
+    "telugu_precautions": "విత్తనం పాలుపోసుకునే దశలో అధికంగా నీరు నిలకడగా ఉండకూడదు. వ్యవసాయ నిపుణుల సంప్రదింపులు లేకుండా అధిక మోతాదులో పురుగుమందులు వాడవద్దు.",
     "summary": "Paddy requires heavy clay soils capable of retaining water. Proper nutrient split management and water management ensure high yield."
   },
   {
@@ -50,6 +51,7 @@
     ],
     "common_pests": ["Pink Bollworm", "Whitefly", "Aphids", "Thrips"],
     "precautions": "Install pheromone traps for Pink Bollworm monitoring. Avoid mixing random unverified pesticide cocktails.",
+    "telugu_precautions": "గులాబీ రంగు పురుగు నివారణకు లింగ ఆకర్షణ బుట్టలను (ఫెరమోన్ ట్రాప్స్) ఏర్పాటు చేయండి. ప్రమాణాలు లేని పురుగుమందుల మిశ్రమాలను వాడవద్దు.",
     "summary": "Cotton thrives best in deep black soils with good drainage. Timely pest monitoring is key to maintaining quality bolls."
   },
   {
@@ -74,6 +76,7 @@
     ],
     "common_pests": ["Fall Armyworm (FAW)", "Stem Borer"],
     "precautions": "Inspect central whorls early for Fall Armyworm egg masses and larvae.",
+    "telugu_precautions": "కత్తెర పురుగు (ఫాల్ ఆర్మీవార్మ్) గుడ్లు మరియు లార్వాల కొరకు ఆకుల సుడి భాగాన్ని ప్రారంభ దశలోనే పరిశీలించండి.",
     "summary": "Maize is a versatile crop requiring good drainage. Silking and cob formation stages need adequate moisture."
   },
   {
@@ -98,6 +101,7 @@
     ],
     "common_pests": ["Red Hairy Caterpillar", "Leaf Miner", "Aphids"],
     "precautions": "Gypsum application is essential for calcium needed during pod formation and oil content development.",
+    "telugu_precautions": "కాయలు ఊరే దశలో నూనె శాతం మరియు కాల్షియం లభ్యత కొరకు పూత దశలో తప్పనిసరిగా ఎకరానికి 200 కిలోల జిప్సమ్ వాడాలి.",
     "summary": "Groundnut grows best in friable sandy loam soils. Gypsum supplementation ensures full pod filling."
   },
   {
@@ -127,6 +131,7 @@
     ],
     "common_pests": ["Fruit Borer", "Whitefly", "Spider Mites"],
     "precautions": "Fruit borer monitoring and early staking improve market quality.",
+    "telugu_precautions": "కాయ తొలిచే పురుగు నివారణకు లింగ ఆకర్షణ బుట్టలు వాడాలి మరియు మొక్కలకు కర్రల ఊత (Staking) ఇవ్వడం ద్వారా నాణ్యమైన దిగుబడి పొందుతారు.",
     "summary": "Tomatoes require high organic matter, staking support, and steady moisture for uniform fruit development."
   },
   {
@@ -156,6 +161,7 @@
     ],
     "common_pests": ["Black Thrips", "Mites", "Fruit Borer"],
     "precautions": "Monitor black thrips in flower buds early. Maintain strict sanitation.",
+    "telugu_precautions": "పూత దశలో నల్ల తామర పురుగుల నష్టాన్ని ముందస్తుగా గమనించండి. పొలంలో పారిశుధ్యం పాటించండి.",
     "summary": "Chilli cultivation benefits from well-drained soils and careful thrips/mite management during early bloom."
   },
   {
@@ -180,6 +186,7 @@
     ],
     "common_pests": ["Early Shoot Borer", "Internode Borer", "Mealybug"],
     "precautions": "Adopt trash mulching between rows to conserve moisture and suppress weeds.",
+    "telugu_precautions": "నీటి ఎద్దడిని తట్టుకోవడానికి మరియు కలుపు నివారణకు తోట వరుసల మధ్య చెరకు రవ్వతో ఆచ్ఛాదన (Mulching) చేయాలి.",
     "summary": "Sugarcane is a long-duration high-water crop needing deep fertile soil and earthing-up operations."
   },
   {
@@ -204,6 +211,7 @@
     ],
     "common_pests": ["Pod Borer (Helicoverpa)", "Maruca Pod Borer"],
     "precautions": "Rhizobium inoculation builds root nodules fixing atmospheric nitrogen naturally.",
+    "telugu_precautions": "విత్తన శుద్ధిలో రైజోబియం మరియు భాస్వరాన్ని కరిగించే బ్యాక్టీరియా (PSB) వాడటం వలన వేరు బొడిపెల్లో సహజ నత్రజని పెరుగుతుంది.",
     "summary": "Pulses enrich soil nitrogen naturally, require minimal water, and serve as excellent intercrops."
   }
 ]

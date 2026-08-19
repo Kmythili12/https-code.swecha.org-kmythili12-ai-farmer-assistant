@@ -61,6 +61,7 @@ class RecommendationReason(BaseModel):
     water_requirement: str
     ideal_season: str
     precautions: str
+    telugu_precautions: Optional[str] = None
 
 class CropRecommendationResponse(BaseModel):
     recommendations: List[RecommendationReason]

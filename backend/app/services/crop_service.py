@@ -63,7 +63,8 @@ class CropRecommendationService:
                 reasons=reasons,
                 water_requirement=crop.get("water_requirement", "Medium"),
                 ideal_season=", ".join(crop.get("seasons", [])),
-                precautions=crop.get("precautions", "")
+                precautions=crop.get("precautions", ""),
+                telugu_precautions=crop.get("telugu_precautions", "")
             ))
 
         # Sort recommendations by score descending
