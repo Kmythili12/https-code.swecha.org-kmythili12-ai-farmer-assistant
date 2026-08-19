@@ -39,12 +39,10 @@ export const WeatherPage: React.FC = () => {
           <CloudSun className="w-16 h-16 text-sky-200" />
         </div>
 
-        {weather.is_demo_data && (
           <div className="inline-flex items-center space-x-1.5 bg-sky-900/40 text-sky-200 text-xs px-3 py-1 rounded-full border border-sky-400/30">
             <AlertCircle className="w-3.5 h-3.5" />
-            <span>Demo Weather Data Active</span>
+            <span>Live Open-Meteo Weather Data Active</span>
           </div>
-        )}
       </div>
 
       {/* Metrics Row */}
