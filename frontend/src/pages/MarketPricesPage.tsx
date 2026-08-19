@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, AlertCircle, Search, Layers } from 'lucide-react';
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, AlertCircle, Search, Layers, Globe } from 'lucide-react';
 import { apiService } from '../services/api';
 import { MarketPrice } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -36,7 +36,8 @@ export const MarketPricesPage: React.FC = () => {
         p => p.crop.toLowerCase().includes(q) ||
              (p.telugu_crop || '').toLowerCase().includes(q) ||
              p.market.toLowerCase().includes(q) ||
-             p.district.toLowerCase().includes(q)
+             p.district.toLowerCase().includes(q) ||
+             p.state.toLowerCase().includes(q)
       );
     }
 
@@ -56,14 +57,16 @@ export const MarketPricesPage: React.FC = () => {
               {t('marketTitle')}
             </h2>
             <p className={`text-xs text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
-              {t('marketSub')}
+              {language === 'te' ? 'భారతదేశవ్యాప్తంగా అన్ని రాష్టాల వ్యవసాయ ఉత్పత్తుల మద్దతు ధరలు' : 'Daily Modal Commodity Rates across Pan-India Mandis'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center space-x-1.5 bg-emerald-50 text-emerald-800 text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-200">
-          <AlertCircle className="w-3.5 h-3.5 text-emerald-600" />
-          <span className={language === 'te' ? 'font-telugu' : ''}>{t('verifiedMandiRates')}</span>
+          <Globe className="w-3.5 h-3.5 text-emerald-600" />
+          <span className={language === 'te' ? 'font-telugu' : ''}>
+            {language === 'te' ? 'భారతదేశ వ్యాప్తంగా ధరలు' : 'Pan-India Mandi Rates'}
+          </span>
         </div>
       </div>
 
@@ -73,12 +76,12 @@ export const MarketPricesPage: React.FC = () => {
           <Layers className="w-5 h-5 text-emerald-300" />
           <span className={`font-bold text-sm ${language === 'te' ? 'font-telugu' : ''}`}>
             {language === 'te'
-              ? `మొత్తం మార్కెట్ పంటలు (${allPrices.length} రకాలు లభ్యం)`
-              : `Overall Market Commodities (${allPrices.length} Total Listed)`}
+              ? `భారతదేశపు అన్ని రకాల పంటలు (${allPrices.length} పంటలు లభ్యం)`
+              : `Pan-India Agricultural Crops (${allPrices.length} Total Listed)`}
           </span>
         </div>
         <span className="text-xs bg-emerald-700 text-emerald-100 font-semibold px-3 py-1 rounded-full border border-emerald-600">
-          {language === 'te' ? 'అన్ని మార్కెట్లు' : 'All Mandis'}
+          {language === 'te' ? 'అన్ని రాష్ట్రాల మార్కెట్లు' : 'All States & Mandis'}
         </span>
       </div>
 
@@ -93,8 +96,8 @@ export const MarketPricesPage: React.FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
               language === 'te'
-                ? 'ఏ పంట లేదా మార్కెట్ పేరునైనా వెతకండి (ఉదా: పసుపు, ఉల్లి, వరి, Guntur)...'
-                : 'Search overall market crops or mandis (e.g. Turmeric, Onion, Paddy)...'
+                ? 'భారతదేశంలోని ఏ పంటనైనా వెతకండి (ఉదా: గోధుమలు, ఆవాలు, జీలకర్ర, యాపిల్, పసుపు)...'
+                : 'Search any crop across India (e.g. Wheat, Mustard, Apple, Cumin, Turmeric)...'
             }
             className={`w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 ${
               language === 'te' ? 'font-telugu' : ''
@@ -102,7 +105,7 @@ export const MarketPricesPage: React.FC = () => {
           />
         </div>
 
-        {/* Dropdown with Default "All Crops" */}
+        {/* Dropdown with Default "All Crops Overall" */}
         <select
           value={selectedCrop}
           onChange={(e) => setSelectedCrop(e.target.value)}
@@ -111,7 +114,7 @@ export const MarketPricesPage: React.FC = () => {
           }`}
         >
           <option value="">
-            {language === 'te' ? 'అన్ని పంటలు (All Crops Overall)' : 'All Crops Overall'}
+            {language === 'te' ? `అన్ని పంటలు (${allPrices.length})` : `All Crops Overall (${allPrices.length})`}
           </option>
           {allPrices.map((item) => (
             <option key={item.id} value={item.crop}>
@@ -124,7 +127,7 @@ export const MarketPricesPage: React.FC = () => {
       {/* Prices Grid */}
       {loading ? (
         <div className={`text-center py-8 text-slate-500 ${language === 'te' ? 'font-telugu' : ''}`}>
-          {language === 'te' ? 'మార్కెట్ మద్దతు ధరల వివరాలను సేకరిస్తోంది...' : 'Loading overall market mandi prices...'}
+          {language === 'te' ? 'భారతదేశపు మార్కెట్ మద్దతు ధరల వివరాలను సేకరిస్తోంది...' : 'Loading Pan-India market mandi prices...'}
         </div>
       ) : filteredPrices.length === 0 ? (
         <div className={`bg-white p-8 rounded-2xl text-center text-slate-500 border border-slate-200 ${language === 'te' ? 'font-telugu' : ''}`}>
