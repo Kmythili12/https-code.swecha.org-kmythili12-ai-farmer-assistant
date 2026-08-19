@@ -57,8 +57,11 @@ export interface DiseaseAnalysisResult {
   telugu_name?: string;
   confidence: number;
   symptoms: string[];
+  telugu_symptoms?: string[];
   management: string[];
+  telugu_management?: string[];
   warning: string;
+  telugu_warning?: string;
   is_demo: boolean;
 }
 

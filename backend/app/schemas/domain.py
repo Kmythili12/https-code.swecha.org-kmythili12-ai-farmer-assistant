@@ -75,9 +75,12 @@ class DiseaseAnalysisResponse(BaseModel):
     telugu_name: Optional[str] = None
     confidence: float
     symptoms: List[str]
+    telugu_symptoms: Optional[List[str]] = None
     management: List[str]
+    telugu_management: Optional[List[str]] = None
     warning: str
-    is_demo: bool = True
+    telugu_warning: Optional[str] = None
+    is_demo: bool = False
 
 class SchemeResponse(BaseModel):
     id: str

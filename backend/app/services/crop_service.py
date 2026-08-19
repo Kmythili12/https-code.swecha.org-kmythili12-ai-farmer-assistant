@@ -2,7 +2,7 @@ import logging
 import json
 from pathlib import Path
 from typing import List, Dict, Any
-from app.schemas.domain import CropRecommendationResponse, RecommendationReason
+from app.schemas.domain import CropRecommendationRequest, CropRecommendationResponse, RecommendationReason
 
 logger = logging.getLogger(__name__)
 
@@ -11,7 +11,6 @@ class CropRecommendationEngine:
         self.crops_data = self._load_crops_data()
 
     def _load_crops_data(self) -> List[Dict[str, Any]]:
-        # Root data path
         base_dir = Path(__file__).resolve().parent.parent.parent.parent
         data_path = base_dir / "data" / "agriculture" / "crops_data.json"
 
@@ -26,7 +25,16 @@ class CropRecommendationEngine:
             logger.error(f"Error loading crops_data.json: {e}")
             return []
 
-    def recommend(self, soil_type: str, season: str, water_availability: str) -> CropRecommendationResponse:
+    def recommend(self, req: Any) -> CropRecommendationResponse:
+        if hasattr(req, "soil_type"):
+            soil_type = req.soil_type
+            season = req.season
+            water_availability = req.water_availability
+        else:
+            soil_type = "red"
+            season = "kharif"
+            water_availability = "medium"
+
         soil_type_norm = soil_type.lower().strip()
         season_norm = season.lower().strip()
         water_norm = water_availability.lower().strip()
@@ -51,17 +59,17 @@ class CropRecommendationEngine:
                 reasons.append(f"Ideal for the {season.capitalize()} cropping season.")
 
             # 3. Water Requirement Check
-            req = crop.get("water_requirement", "Medium").lower()
-            if water_norm == "high" and "high" in req:
+            req_w = crop.get("water_requirement", "Medium").lower()
+            if water_norm == "high" and "high" in req_w:
                 score += 10
                 reasons.append("Sufficient water available for high water-demand crop.")
-            elif water_norm == "medium" and ("medium" in req or "low to medium" in req):
+            elif water_norm == "medium" and ("medium" in req_w or "low to medium" in req_w):
                 score += 10
                 reasons.append("Matches medium irrigation availability.")
-            elif water_norm == "low" and ("low" in req or "low to medium" in req):
+            elif water_norm == "low" and ("low" in req_w or "low to medium" in req_w):
                 score += 10
                 reasons.append("Drought-tolerant crop suitable for rainfed / low-water condition.")
-            elif "very high" in req:
+            elif "very high" in req_w:
                 reasons.append("Requires careful irrigation scheduling (Very High water requirement).")
 
             results.append(RecommendationReason(
@@ -86,4 +94,5 @@ class CropRecommendationEngine:
             summary_advice=summary
         )
 
-crop_engine = CropRecommendationEngine()
+crop_service = CropRecommendationEngine()
+crop_engine = crop_service

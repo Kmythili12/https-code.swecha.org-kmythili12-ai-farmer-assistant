@@ -108,14 +108,14 @@ export const DiseaseDetectionPage: React.FC = () => {
               <ShieldAlert className="w-4 h-4 flex-shrink-0" />
               <span>{language === 'te' ? 'అధికారిక భద్రతా సూచన' : 'Official Advisory'}</span>
             </div>
-            <p>{result.warning}</p>
+            <p>{language === 'te' && result.telugu_warning ? result.telugu_warning : result.warning}</p>
           </div>
 
           {/* Symptoms */}
           <div className="space-y-2">
             <h4 className={`font-bold text-slate-800 text-sm ${language === 'te' ? 'font-telugu' : ''}`}>{t('observedSymptoms')}</h4>
             <ul className={`space-y-1.5 text-xs text-slate-700 ${language === 'te' ? 'font-telugu' : ''}`}>
-              {result.symptoms.map((sym, idx) => (
+              {(language === 'te' && result.telugu_symptoms ? result.telugu_symptoms : result.symptoms).map((sym, idx) => (
                 <li key={idx} className="flex items-start space-x-2 bg-slate-50 p-2.5 rounded-lg border">
                   <span className="text-amber-600 font-bold">▪</span>
                   <span>{sym}</span>
@@ -128,7 +128,7 @@ export const DiseaseDetectionPage: React.FC = () => {
           <div className="space-y-2">
             <h4 className={`font-bold text-slate-800 text-sm ${language === 'te' ? 'font-telugu' : ''}`}>{t('managementPractices')}</h4>
             <ul className={`space-y-1.5 text-xs text-slate-700 ${language === 'te' ? 'font-telugu' : ''}`}>
-              {result.management.map((mgt, idx) => (
+              {(language === 'te' && result.telugu_management ? result.telugu_management : result.management).map((mgt, idx) => (
                 <li key={idx} className="flex items-start space-x-2 bg-emerald-50/60 p-2.5 rounded-lg border border-emerald-100">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
                   <span>{mgt}</span>
