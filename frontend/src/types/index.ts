@@ -50,7 +50,7 @@ export interface CropRecommendationItem {
 
 export interface CropRecommendationResponse {
   recommendations: CropRecommendationItem[];
-  summary_advice: str;
+  summary_advice: string;
 }
 
 export interface DiseaseAnalysisResult {

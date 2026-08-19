@@ -8,7 +8,14 @@ import {
   FarmerProfile 
 } from '../types';
 
-const API_BASE = '/api/v1';
+const getBaseUrl = () => {
+  if (typeof window !== 'undefined' && window.location.hostname) {
+    return `http://${window.location.hostname}:8000/api/v1`;
+  }
+  return 'http://localhost:8000/api/v1';
+};
+
+const API_BASE = getBaseUrl();
 
 const client = axios.create({
   baseURL: API_BASE,
@@ -20,7 +27,8 @@ const client = axios.create({
 export const apiService = {
   // Health
   checkHealth: async () => {
-    const res = await axios.get('/health');
+    const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
+    const res = await axios.get(`http://${hostname}:8000/health`);
     return res.data;
   },
 
