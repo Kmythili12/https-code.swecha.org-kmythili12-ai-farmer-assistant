@@ -9,6 +9,8 @@ class MarketPriceService:
         if os.path.exists(data_path):
             with open(data_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
+                for item in data:
+                    item.setdefault("trend", "stable")
                 self.prices = [MarketPriceResponse(**item) for item in data]
 
     def get_prices(self, crop: Optional[str] = None, state: Optional[str] = None) -> List[MarketPriceResponse]:
