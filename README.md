@@ -115,6 +115,16 @@ Run the single one-click deployment script:
 - 📱 **Mobile / Local Network URL**: `http://192.168.0.217:5173`
 - ⚙️ **Backend API Documentation**: `http://localhost:8000/docs`
 
+### Configure open-ended AI chat
+
+The Render Blueprint uses `LLM_PROVIDER=mock` by default, which returns canned demo answers. To enable open-ended answers, configure the backend environment in Render with:
+
+- `LLM_PROVIDER=openai`
+- `LLM_API_KEY` set to an OpenAI API key (store it as a secret; do not commit it or share it in chat)
+- `LLM_MODEL=gpt-4o-mini` (optional; this is the default)
+
+OpenAI API usage may be billable. Without an API key, the OpenAI provider reports a configuration error instead of silently returning mock answers.
+
 ---
 
 ## 🧪 Automated Testing

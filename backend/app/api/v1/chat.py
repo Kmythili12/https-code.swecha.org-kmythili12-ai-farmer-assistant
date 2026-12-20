@@ -1,12 +1,15 @@
+import logging
+import httpx
 from fastapi import APIRouter, HTTPException
 from app.schemas.domain import ChatRequest, ChatResponse
 from app.ai.prompts import SYSTEM_PROMPT_EN, SYSTEM_PROMPT_TE
-from app.ai.llm_provider import get_llm_provider
+from app.ai.llm_provider import LLMConfigurationError, get_llm_provider
 from app.rag.rag_service import rag_service
 from app.utils.safety import SafetyValidator
 from app.services.profile_service import profile_service
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(req: ChatRequest):
@@ -42,12 +45,29 @@ async def chat_endpoint(req: ChatRequest):
     )
 
     # LLM Generation
-    llm = get_llm_provider()
-    raw_answer = await llm.generate_response(
-        prompt=req.message,
-        system_prompt=system_prompt,
-        language=lang
-    )
+    try:
+        llm = get_llm_provider()
+    except LLMConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    try:
+        raw_answer = await llm.generate_response(
+            prompt=req.message,
+            system_prompt=system_prompt,
+            language=lang
+        )
+    except httpx.TimeoutException as exc:
+        logger.warning("LLM provider request timed out.")
+        raise HTTPException(status_code=504, detail="The AI provider timed out.") from exc
+    except httpx.HTTPStatusError as exc:
+        logger.warning("LLM provider returned HTTP %s.", exc.response.status_code)
+        raise HTTPException(
+            status_code=502,
+            detail="The AI provider rejected the request. Check the provider configuration and API key."
+        ) from exc
+    except httpx.RequestError as exc:
+        logger.warning("Could not reach the LLM provider.")
+        raise HTTPException(status_code=502, detail="The AI provider is unreachable.") from exc
 
     # Safety Refinement
     final_answer = SafetyValidator.validate_and_refine_response(raw_answer, language=lang)

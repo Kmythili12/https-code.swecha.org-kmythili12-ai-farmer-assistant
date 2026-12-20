@@ -11,9 +11,9 @@ class Settings(BaseSettings):
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./ai_farmer.db")
     
     # LLM Settings
-    LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "mock")  # "openai", "groq", or "mock"
+    LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "mock")  # "openai" or "mock"
     LLM_API_KEY: Optional[str] = os.getenv("LLM_API_KEY", "")
-    LLM_MODEL: str = os.getenv("LLM_MODEL", "gpt-3.5-turbo")
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "gpt-4o-mini")
     
     # Embedding Settings
     EMBEDDING_PROVIDER: str = os.getenv("EMBEDDING_PROVIDER", "mock")

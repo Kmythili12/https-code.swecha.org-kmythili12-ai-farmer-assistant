@@ -5,12 +5,17 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+class LLMConfigurationError(RuntimeError):
+    pass
+
 class BaseLLMProvider:
+    is_demo = True
+
     async def generate_response(self, prompt: str, system_prompt: str, language: str = "en") -> str:
         raise NotImplementedError
 
 class MockLLMProvider(BaseLLMProvider):
-    """Local offline fallback LLM generator ensuring 100% functionality without external API keys."""
+    """Canned offline responses for local development and demo mode."""
 
     async def generate_response(self, prompt: str, system_prompt: str, language: str = "en") -> str:
         lower_prompt = prompt.lower()
@@ -66,7 +71,9 @@ class MockLLMProvider(BaseLLMProvider):
                 )
 
 class OpenAIProvider(BaseLLMProvider):
-    def __init__(self, api_key: str, model: str = "gpt-3.5-turbo"):
+    is_demo = False
+
+    def __init__(self, api_key: str, model: str = "gpt-4o-mini"):
         self.api_key = api_key
         self.model = model
         self.url = "https://api.openai.com/v1/chat/completions"
@@ -84,13 +91,26 @@ class OpenAIProvider(BaseLLMProvider):
             ],
             "temperature": 0.3
         }
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=45.0) as client:
             resp = await client.post(self.url, json=payload, headers=headers)
-            resp.raise_for_request()
+            resp.raise_for_status()
             data = resp.json()
-            return data["choices"][0]["message"]["content"]
+            answer = data["choices"][0]["message"]["content"]
+            if not isinstance(answer, str) or not answer.strip():
+                raise RuntimeError("The LLM provider returned an empty answer.")
+            return answer.strip()
 
 def get_llm_provider() -> BaseLLMProvider:
-    if settings.LLM_PROVIDER == "openai" and settings.LLM_API_KEY:
-        return OpenAIProvider(api_key=settings.LLM_API_KEY, model=settings.LLM_MODEL)
-    return MockLLMProvider()
+    provider = settings.LLM_PROVIDER.strip().lower()
+    if provider == "mock":
+        return MockLLMProvider()
+    if provider == "openai":
+        api_key = (settings.LLM_API_KEY or "").strip()
+        if not api_key:
+            raise LLMConfigurationError(
+                "OpenAI is selected but LLM_API_KEY is not configured."
+            )
+        return OpenAIProvider(api_key=api_key, model=settings.LLM_MODEL)
+    raise LLMConfigurationError(
+        f"Unsupported LLM_PROVIDER '{settings.LLM_PROVIDER}'. Choose 'openai' or 'mock'."
+    )
