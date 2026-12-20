@@ -10,9 +10,20 @@ from app.core.config import settings
 def test_openai_provider_requires_api_key(monkeypatch):
     monkeypatch.setattr(settings, "LLM_PROVIDER", "openai")
     monkeypatch.setattr(settings, "LLM_API_KEY", "")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    with pytest.raises(LLMConfigurationError, match="LLM_API_KEY is not configured"):
+    with pytest.raises(LLMConfigurationError, match="neither LLM_API_KEY nor OPENAI_API_KEY"):
         llm_provider.get_llm_provider()
+
+
+def test_openai_provider_accepts_standard_api_key_environment_name(monkeypatch):
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "openai")
+    monkeypatch.setattr(settings, "LLM_API_KEY", "")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+
+    provider = llm_provider.get_llm_provider()
+
+    assert provider.api_key == "test-key"
 
 
 def test_openai_provider_handles_general_questions(monkeypatch):

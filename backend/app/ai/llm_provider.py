@@ -1,4 +1,5 @@
 import logging
+import os
 import httpx
 from typing import List, Dict, Any, Optional
 from app.core.config import settings
@@ -105,10 +106,10 @@ def get_llm_provider() -> BaseLLMProvider:
     if provider == "mock":
         return MockLLMProvider()
     if provider == "openai":
-        api_key = (settings.LLM_API_KEY or "").strip()
+        api_key = (settings.LLM_API_KEY or os.getenv("OPENAI_API_KEY") or "").strip()
         if not api_key:
             raise LLMConfigurationError(
-                "OpenAI is selected but LLM_API_KEY is not configured."
+                "OpenAI is selected but neither LLM_API_KEY nor OPENAI_API_KEY is configured."
             )
         return OpenAIProvider(api_key=api_key, model=settings.LLM_MODEL)
     raise LLMConfigurationError(
