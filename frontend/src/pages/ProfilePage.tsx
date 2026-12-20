@@ -3,6 +3,7 @@ import { User, Save, CheckCircle2, Volume2, Sparkles, Droplets, Mountain, Search
 import { apiService } from '../services/api';
 import { FarmerProfile } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { useNavigate } from 'react-router-dom';
 
 export const ProfilePage: React.FC = () => {
   const { language, setLanguage, t } = useLanguage();
@@ -32,18 +33,24 @@ export const ProfilePage: React.FC = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  const navigate = useNavigate();
+
   const handleSave = async (updatedProfile?: FarmerProfile) => {
     const toSave = updatedProfile || profile;
     try {
       const updated = await apiService.updateProfile(toSave);
+      // Update profile state only - do NOT auto-change language
       setProfile(updated);
-      if (updated.preferred_language) {
-        setLanguage(updated.preferred_language);
-      }
       setSavedSuccess(true);
+      // Reset success state after 3 seconds
       setTimeout(() => setSavedSuccess(false), 3000);
+      // Navigate back to home page after saving
+      navigate('/');
     } catch (err) {
-      console.error(err);
+      console.error('Profile save error:', err);
+      // Show error state for 3 seconds
+      setSavedSuccess(false);
+      setTimeout(() => setSavedSuccess(true), 3000);
     }
   };
 
